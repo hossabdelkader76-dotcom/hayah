@@ -5,7 +5,7 @@ import { usePreferences } from "@/components/Preferences";
 import { sendContactMessage } from "@/lib/extras";
 
 const field =
-  "w-full rounded-xl border bg-background px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "w-full rounded-2xl border bg-background px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Public contact form on the landing page (visitors do not need an account). */
 export function ContactSection() {
@@ -38,12 +38,12 @@ export function ContactSection() {
 
   return (
     <section id="contact" className="mt-16 scroll-mt-6">
-      <div className="grid gap-8 overflow-hidden rounded-3xl border bg-card p-6 shadow-soft sm:p-10 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="grid gap-10 rounded-[2rem] bg-secondary/70 p-6 sm:p-12 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <div className="inline-flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-rose text-primary-foreground">
+          <div className="inline-flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <MessageCircle className="size-6" />
           </div>
-          <h2 className="mt-5 text-2xl font-extrabold tracking-tight">{t("تواصلي معنا")}</h2>
+          <h2 className="mt-5 font-display text-3xl font-bold">{t("تواصلي معنا")}</h2>
           <p className="mt-2 leading-relaxed text-muted-foreground">
             {t("لديكِ سؤال أو استفسار؟ اكتبي لنا وسيرد عليكِ فريق القسم.")}
           </p>
@@ -87,7 +87,7 @@ export function ContactSection() {
             <button
               type="submit"
               disabled={sending}
-              className="btn-grow inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-soft hover:bg-primary/90 disabled:opacity-60"
+              className="btn-grow inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-sm font-semibold text-primary-foreground shadow-soft hover:bg-primary/90 disabled:opacity-60"
             >
               <Send className="size-4 rtl:-scale-x-100" />
               {sending ? t("جاري الإرسال...") : t("إرسال الرسالة")}

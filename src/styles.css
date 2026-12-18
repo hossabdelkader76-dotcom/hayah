@@ -30,7 +30,8 @@
  */
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", "Cairo", system-ui, sans-serif;
+  --font-sans: "Readex Pro", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Fraunces", "Amiri", Georgia, serif;
   --color-rose: var(--rose);
   --shadow-soft: var(--shadow-soft-v);
   --radius-sm: calc(var(--radius) - 4px);
@@ -75,82 +76,126 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Hayah — calm clinical teal with a soft rose accent. */
+/* Hayah — two soft palettes: "rose" (light pink, default) and "sky" (light blue).
+   The active one is set with data-palette on <html> (see Preferences). */
 :root {
   color-scheme: light;
-  --radius: 0.875rem;
-  --background: oklch(0.987 0.004 190);
-  --foreground: oklch(0.24 0.035 225);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.035 225);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.035 225);
-  --primary: oklch(0.5 0.09 190);
-  --primary-foreground: oklch(0.99 0.005 190);
-  --secondary: oklch(0.95 0.025 190);
-  --secondary-foreground: oklch(0.3 0.05 205);
-  --muted: oklch(0.965 0.008 200);
-  --muted-foreground: oklch(0.46 0.03 220);
-  --accent: oklch(0.95 0.03 12);
-  --accent-foreground: oklch(0.32 0.06 12);
-  --rose: oklch(0.68 0.14 12);
+  --radius: 1rem;
+  --background: oklch(0.985 0.012 8);
+  --foreground: oklch(0.28 0.05 355);
+  --card: oklch(0.995 0.005 8);
+  --card-foreground: oklch(0.28 0.05 355);
+  --popover: oklch(0.995 0.005 8);
+  --popover-foreground: oklch(0.28 0.05 355);
+  --primary: oklch(0.6 0.155 6);
+  --primary-foreground: oklch(0.99 0.005 8);
+  --secondary: oklch(0.945 0.04 8);
+  --secondary-foreground: oklch(0.36 0.08 355);
+  --muted: oklch(0.965 0.018 8);
+  --muted-foreground: oklch(0.48 0.04 355);
+  --accent: oklch(0.94 0.05 50);
+  --accent-foreground: oklch(0.36 0.07 40);
+  --rose: oklch(0.8 0.1 50);
   --destructive: oklch(0.52 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.012 200);
-  --input: oklch(0.9 0.014 200);
-  --ring: oklch(0.5 0.09 190);
-  --chart-1: oklch(0.5 0.09 190);
-  --chart-2: oklch(0.68 0.14 12);
-  --chart-3: oklch(0.78 0.12 80);
-  --chart-4: oklch(0.55 0.1 265);
-  --chart-5: oklch(0.7 0.07 160);
-  --sidebar: oklch(0.987 0.004 190);
-  --sidebar-foreground: oklch(0.24 0.035 225);
-  --sidebar-primary: oklch(0.5 0.09 190);
-  --sidebar-primary-foreground: oklch(0.99 0.005 190);
-  --sidebar-accent: oklch(0.95 0.025 190);
-  --sidebar-accent-foreground: oklch(0.3 0.05 205);
-  --sidebar-border: oklch(0.92 0.012 200);
-  --sidebar-ring: oklch(0.5 0.09 190);
-  --shadow-soft-v: 0 1px 2px oklch(0.24 0.035 225 / 5%), 0 12px 32px -16px oklch(0.3 0.05 205 / 22%);
+  --border: oklch(0.9 0.03 8);
+  --input: oklch(0.88 0.035 8);
+  --ring: oklch(0.6 0.155 6);
+  --chart-1: oklch(0.6 0.155 6);
+  --chart-2: oklch(0.78 0.11 50);
+  --chart-3: oklch(0.7 0.1 330);
+  --chart-4: oklch(0.62 0.1 20);
+  --chart-5: oklch(0.82 0.07 90);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--secondary);
+  --sidebar-accent-foreground: var(--secondary-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --shadow-soft-v: 0 1px 2px oklch(0.3 0.05 355 / 5%), 0 14px 34px -18px oklch(0.5 0.12 355 / 28%);
+}
+
+:root[data-palette="sky"] {
+  --background: oklch(0.985 0.01 238);
+  --foreground: oklch(0.28 0.05 255);
+  --card: oklch(0.995 0.004 238);
+  --card-foreground: oklch(0.28 0.05 255);
+  --popover: oklch(0.995 0.004 238);
+  --popover-foreground: oklch(0.28 0.05 255);
+  --primary: oklch(0.58 0.125 245);
+  --primary-foreground: oklch(0.99 0.004 238);
+  --secondary: oklch(0.945 0.034 236);
+  --secondary-foreground: oklch(0.36 0.07 255);
+  --muted: oklch(0.965 0.016 238);
+  --muted-foreground: oklch(0.48 0.04 255);
+  --accent: oklch(0.945 0.04 205);
+  --accent-foreground: oklch(0.36 0.06 215);
+  --rose: oklch(0.82 0.085 210);
+  --border: oklch(0.9 0.025 238);
+  --input: oklch(0.88 0.03 238);
+  --ring: oklch(0.58 0.125 245);
+  --chart-1: oklch(0.58 0.125 245);
+  --chart-2: oklch(0.8 0.09 205);
+  --chart-3: oklch(0.7 0.09 290);
+  --chart-4: oklch(0.62 0.1 225);
+  --chart-5: oklch(0.82 0.07 170);
+  --shadow-soft-v: 0 1px 2px oklch(0.3 0.05 255 / 5%), 0 14px 34px -18px oklch(0.5 0.1 250 / 28%);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.19 0.022 225);
-  --foreground: oklch(0.96 0.008 190);
-  --card: oklch(0.235 0.026 225);
-  --card-foreground: oklch(0.96 0.008 190);
-  --popover: oklch(0.235 0.026 225);
-  --popover-foreground: oklch(0.96 0.008 190);
-  --primary: oklch(0.76 0.11 185);
-  --primary-foreground: oklch(0.2 0.03 225);
-  --secondary: oklch(0.3 0.035 215);
-  --secondary-foreground: oklch(0.93 0.015 190);
-  --muted: oklch(0.28 0.025 225);
-  --muted-foreground: oklch(0.76 0.025 210);
-  --accent: oklch(0.34 0.05 12);
-  --accent-foreground: oklch(0.95 0.02 12);
-  --rose: oklch(0.75 0.12 12);
+  --background: oklch(0.2 0.03 355);
+  --foreground: oklch(0.96 0.015 8);
+  --card: oklch(0.245 0.034 355);
+  --card-foreground: oklch(0.96 0.015 8);
+  --popover: oklch(0.245 0.034 355);
+  --popover-foreground: oklch(0.96 0.015 8);
+  --primary: oklch(0.78 0.11 8);
+  --primary-foreground: oklch(0.22 0.04 355);
+  --secondary: oklch(0.31 0.045 355);
+  --secondary-foreground: oklch(0.94 0.02 8);
+  --muted: oklch(0.285 0.036 355);
+  --muted-foreground: oklch(0.78 0.035 8);
+  --accent: oklch(0.34 0.05 40);
+  --accent-foreground: oklch(0.95 0.025 50);
+  --rose: oklch(0.8 0.09 50);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.76 0.11 185);
-  --chart-1: oklch(0.76 0.11 185);
-  --chart-2: oklch(0.75 0.12 12);
-  --chart-3: oklch(0.82 0.11 80);
-  --chart-4: oklch(0.72 0.1 265);
-  --chart-5: oklch(0.76 0.08 160);
-  --sidebar: oklch(0.21 0.024 225);
-  --sidebar-foreground: oklch(0.96 0.008 190);
-  --sidebar-primary: oklch(0.76 0.11 185);
-  --sidebar-primary-foreground: oklch(0.2 0.03 225);
-  --sidebar-accent: oklch(0.3 0.035 215);
-  --sidebar-accent-foreground: oklch(0.93 0.015 190);
-  --sidebar-border: oklch(1 0 0 / 11%);
-  --sidebar-ring: oklch(0.76 0.11 185);
-  --shadow-soft-v: 0 12px 32px -16px rgb(0 0 0 / 60%);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.78 0.11 8);
+  --chart-1: oklch(0.78 0.11 8);
+  --chart-2: oklch(0.82 0.09 50);
+  --chart-3: oklch(0.76 0.09 330);
+  --chart-4: oklch(0.72 0.1 20);
+  --chart-5: oklch(0.84 0.07 90);
+  --shadow-soft-v: 0 14px 34px -18px rgb(0 0 0 / 60%);
+}
+
+.dark[data-palette="sky"] {
+  --background: oklch(0.2 0.03 255);
+  --foreground: oklch(0.96 0.012 238);
+  --card: oklch(0.245 0.034 255);
+  --card-foreground: oklch(0.96 0.012 238);
+  --popover: oklch(0.245 0.034 255);
+  --popover-foreground: oklch(0.96 0.012 238);
+  --primary: oklch(0.78 0.1 240);
+  --primary-foreground: oklch(0.2 0.04 255);
+  --secondary: oklch(0.31 0.045 255);
+  --secondary-foreground: oklch(0.94 0.02 238);
+  --muted: oklch(0.285 0.036 255);
+  --muted-foreground: oklch(0.78 0.035 238);
+  --accent: oklch(0.34 0.05 210);
+  --accent-foreground: oklch(0.95 0.025 205);
+  --rose: oklch(0.8 0.08 210);
+  --ring: oklch(0.78 0.1 240);
+  --chart-1: oklch(0.78 0.1 240);
+  --chart-2: oklch(0.82 0.08 205);
+  --chart-3: oklch(0.76 0.09 290);
+  --chart-4: oklch(0.72 0.1 225);
+  --chart-5: oklch(0.84 0.07 170);
 }
 
 @layer base {
@@ -283,4 +328,27 @@ button:not(:disabled) {
   .animate-route-progress {
     animation: none;
   }
+}
+
+/* Editorial serif for headings (Fraunces for Latin, Amiri for Arabic). */
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+/* Arch window: Hayah's signature shape (a doorway / a womb / a sunrise). */
+@utility arch {
+  border-radius: 999px 999px 1.25rem 1.25rem;
+}
+
+/* One-time entrance for the hero only; disabled for reduced-motion users. */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@utility hero-rise {
+  animation: hero-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise { animation: none; }
 }

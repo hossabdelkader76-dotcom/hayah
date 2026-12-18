@@ -94,3 +94,30 @@ export async function deletePatientFile(file: PatientFile): Promise<void> {
   if (error) throw error;
   await supabase.storage.from(SCAN_BUCKET).remove([file.storage_path]);
 }
+
+// ---------- Users & roles (admin) ----------
+export type AppRoleValue = "admin" | "doctor" | "nurse" | "patient";
+export type UserRow = { id: string; name: string; phone: string | null; role: AppRoleValue | null };
+
+/** Joins profiles with user_roles. RLS lets only staff read profiles and only admins read every role. */
+export async function fetchUsers(): Promise<UserRow[]> {
+  const [profiles, roles] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, phone").order("created_at", { ascending: false }),
+    supabase.from("user_roles").select("user_id, role"),
+  ]);
+  if (profiles.error) throw profiles.error;
+  if (roles.error) throw roles.error;
+  const roleOf = new Map((roles.data ?? []).map((r) => [r.user_id, r.role as AppRoleValue]));
+  return (profiles.data ?? []).map((p) => ({
+    id: p.id,
+    name: p.full_name,
+    phone: p.phone,
+    role: roleOf.get(p.id) ?? null,
+  }));
+}
+
+/** Calls the set_user_role database function (admin-only) which also creates the doctor/nurse/patient record. */
+export async function changeUserRole(userId: string, role: AppRoleValue): Promise<void> {
+  const { error } = await supabase.rpc("set_user_role", { _user_id: userId, _role: role });
+  if (error) throw error;
+}

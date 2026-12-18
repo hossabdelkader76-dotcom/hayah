@@ -69,7 +69,7 @@ export function Shell({ title, subtitle, requiredRole, children }: { title: stri
         </div>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t(title)}</h1>
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">{t(title)}</h1>
         <p className="mt-1 text-muted-foreground">{t(subtitle)}</p>
         <div className="mt-6 space-y-6">
           {allowed ? children : <p className="text-muted-foreground">{t("جاري التحقق من الجلسة...")}</p>}
@@ -94,9 +94,9 @@ export function Stat({ label, value }: { label: string; value: ReactNode }) {
   const { t } = usePreferences();
   return (
     <div className="relative overflow-hidden rounded-2xl border bg-card p-4 shadow-soft">
-      <span aria-hidden className="absolute inset-y-0 start-0 w-1 bg-gradient-to-b from-primary to-rose" />
+      <span aria-hidden className="absolute inset-y-3 start-0 w-1 rounded-e-full bg-primary" />
       <div className="text-sm text-muted-foreground">{t(label)}</div>
-      <div className="mt-1 text-2xl font-bold tracking-tight text-foreground">{value}</div>
+      <div className="mt-1 font-display text-3xl font-bold text-foreground">{value}</div>
     </div>
   );
 }

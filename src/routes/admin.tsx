@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { fetchContactMessages, setMessageHandled } from "@/lib/extras";
+import { changeUserRole, fetchContactMessages, fetchUsers, setMessageHandled, type AppRoleValue } from "@/lib/extras";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { requireRole, useAuth } from "@/lib/auth";
@@ -56,6 +56,19 @@ function Admin() {
     mutationFn: (v: { id: string; handled: boolean }) => setMessageHandled(v.id, v.handled),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["clinic", "contact"] }),
     onError: () => toast.error(t("تعذر الحفظ.")),
+  });
+  const users = useQuery({
+    queryKey: ["clinic", "users"],
+    queryFn: fetchUsers,
+    enabled: !!session && role === "admin",
+  });
+  const roleMutation = useMutation({
+    mutationFn: (v: { id: string; role: AppRoleValue }) => changeUserRole(v.id, v.role),
+    onSuccess: () => {
+      toast.success(t("تم تحديث الدور."));
+      void qc.invalidateQueries({ queryKey: ["clinic"] });
+    },
+    onError: () => toast.error(t("تعذر تحديث الدور.")),
   });
   const newMessages = inbox.data?.filter((m) => !m.handled).length ?? 0;
 
@@ -214,6 +227,45 @@ function Admin() {
               />
             </Panel>
           </div>
+          <Panel title="المستخدمون والصلاحيات">
+            <p className="mb-4 text-sm text-muted-foreground">
+              {t("اختاري الدور المناسب لكل مستخدم. الأطباء والتمريض يحتاجون موافقتك هنا.")}
+            </p>
+            {users.isPending ? (
+              <DataLoading />
+            ) : users.isError ? (
+              <DataError onRetry={() => void users.refetch()} />
+            ) : users.data.length === 0 ? (
+              <DataEmpty message="لا توجد بيانات." />
+            ) : (
+              <ul className="divide-y">
+                {users.data.map((u) => {
+                  const self = u.id === session?.user.id;
+                  return (
+                    <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                      <div>
+                        <div className="font-semibold" dir="auto">{u.name}{self && <span className="ms-2 text-xs text-primary">({t("حسابك")})</span>}</div>
+                        {u.phone && <div className="text-xs text-muted-foreground" dir="ltr">{u.phone}</div>}
+                      </div>
+                      <select
+                        aria-label={t("الدور")}
+                        value={u.role ?? ""}
+                        disabled={self || roleMutation.isPending}
+                        onChange={(e) => roleMutation.mutate({ id: u.id, role: e.target.value as AppRoleValue })}
+                        className="rounded-full border bg-background px-4 py-1.5 text-sm disabled:opacity-60"
+                      >
+                        {u.role === null && <option value="" disabled>—</option>}
+                        <option value="admin">{t("الأدمن")}</option>
+                        <option value="doctor">{t("الدكتور")}</option>
+                        <option value="nurse">{t("التمريض")}</option>
+                        <option value="patient">{t("المريضة")}</option>
+                      </select>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
           <Panel title="رسائل التواصل">
             {inbox.isPending ? (
               <DataLoading />

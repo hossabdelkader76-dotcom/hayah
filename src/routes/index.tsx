@@ -4,6 +4,7 @@ import { X, ShieldCheck, Stethoscope, HeartPulse, UserRound, BookOpen, CalendarC
 import { useQuery } from "@tanstack/react-query";
 import { doctors, services } from "@/data/clinic";
 import { fetchHomeCounts } from "@/lib/clinic-data";
+import { DemoLogin, DEMO_ENABLED } from "@/components/DemoLogin";
 import { ContactSection } from "@/components/ContactSection";
 import { PreferencesBar, usePreferences } from "@/components/Preferences";
 import { Brand, BrandFooter } from "@/components/Brand";
@@ -149,97 +150,82 @@ function Index() {
           <PreferencesBar />
         </div>
 
-        {/* Hero */}
-        <section className="mt-12 grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-card px-3 py-1 text-xs font-bold text-primary">
-              <ShieldCheck className="size-3.5" />
-              {t("رعاية متكاملة لصحة المرأة")}
-            </p>
-            <h1 className="mt-5 text-4xl font-extrabold leading-[1.15] tracking-tight text-foreground sm:text-6xl">
+        {/* Hero: asymmetric, with the arch as the one memorable element */}
+        <section className="mt-14 grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="hero-rise">
+            <h1 className="font-display text-5xl font-bold leading-[1.12] text-foreground sm:text-7xl">
               {t("رعاية تبدأ من الحياة")}
             </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              {t(
-                "نظام واحد يجمع الأطباء والتمريض والمرضى — المواعيد، الحالات، والأسعار في مكان واحد.",
-              )}
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
+              {t("نظام واحد يجمع الأطباء والتمريض والمرضى — المواعيد، الحالات، والأسعار في مكان واحد.")}
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
               <a
                 href="#sign-in"
-                className="btn-grow inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground shadow-soft hover:bg-primary/90"
+                className="btn-grow rounded-full bg-primary px-8 py-3.5 text-base font-semibold text-primary-foreground shadow-soft hover:bg-primary/90"
               >
                 {t("ابدئي الآن")}
-                <ArrowUpRight className="size-4 rtl:-scale-x-100" />
               </a>
-              <Link
-                to="/library"
-                className="btn-grow inline-flex items-center gap-2 rounded-xl border bg-card px-6 py-3 text-sm font-semibold hover:bg-accent"
-              >
-                <BookOpen className="size-4 text-primary" />
+              <Link to="/library" className="font-semibold text-foreground underline decoration-primary decoration-2 underline-offset-8 hover:text-primary">
                 {t("تصفحي المكتبة التوعوية")}
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap gap-8 text-sm text-muted-foreground">
-              <span>
-                <b className="block text-2xl font-extrabold text-foreground">{doctorCount}</b>
-                {t("الأطباء")}
-              </span>
-              <span>
-                <b className="block text-2xl font-extrabold text-foreground">{serviceCount}</b>
-                {t("خدمة بأسعار واضحة")}
-              </span>
-            </div>
           </div>
 
-          {/* Static illustrative preview, not live data */}
-          <div className="relative mx-auto w-full max-w-md">
-            <div aria-hidden className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary/20 via-transparent to-rose/25 blur-2xl" />
-            <div className="rounded-3xl border bg-card p-5 shadow-soft">
-              <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-                <span>{t("معاينة توضيحية")}</span>
-                <HeartPulse className="size-4 text-rose" />
+          <div className="hero-rise relative mx-auto w-full max-w-sm" style={{ animationDelay: "120ms" }}>
+            <svg viewBox="0 0 400 480" className="w-full" role="img" aria-label={t("رسم توضيحي")}>
+              <path d="M12 480V200a188 188 0 0 1 376 0v280Z" style={{ fill: "var(--secondary)" }} />
+              <path d="M66 480V212a134 134 0 0 1 268 0v268Z" style={{ fill: "color-mix(in oklab, var(--primary) 22%, var(--background))" }} />
+              <path d="M122 480V224a78 78 0 0 1 156 0v256Z" style={{ fill: "var(--background)" }} />
+              <circle cx="200" cy="196" r="40" style={{ fill: "var(--primary)" }} />
+              <circle cx="200" cy="196" r="58" fill="none" strokeWidth="2" style={{ stroke: "var(--primary)", opacity: 0.35 }} />
+              <path d="M200 480V330" strokeWidth="5" strokeLinecap="round" fill="none" style={{ stroke: "var(--primary)" }} />
+              <path d="M200 420c-38 0-58-22-58-50 34 0 58 20 58 50Z" style={{ fill: "var(--primary)" }} />
+              <path d="M200 380c0-34 24-56 60-56 0 34-24 56-60 56Z" style={{ fill: "var(--rose)" }} />
+              <path d="M200 450c24 0 40-14 40-34-24 0-40 14-40 34Z" style={{ fill: "var(--rose)", opacity: 0.8 }} />
+            </svg>
+            <div className="absolute -start-4 bottom-4 flex items-center gap-3 rounded-2xl bg-card p-3 pe-5 shadow-soft">
+              <CalendarCheck className="size-10 rounded-xl bg-secondary p-2.5 text-primary" />
+              <div>
+                <div className="text-[11px] text-muted-foreground">{t("موعدك القادم")}</div>
+                <div className="text-sm font-bold">{t("متابعة حمل")} · 10:00</div>
               </div>
-              <div className="mt-4 flex items-center gap-4 rounded-2xl bg-secondary p-4">
-                <CalendarCheck className="size-9 rounded-xl bg-primary p-2 text-primary-foreground" />
-                <div>
-                  <div className="text-xs text-muted-foreground">{t("موعدك القادم")}</div>
-                  <div className="font-bold">{t("متابعة حمل")} · 10:00</div>
-                </div>
-              </div>
-              <div className="mt-4 rounded-2xl border p-4">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold">{t("أسبوع الحمل")}</span>
-                  <span className="font-bold text-primary">32 / 40</span>
-                </div>
-                <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full w-[80%] rounded-full bg-gradient-to-r from-primary to-rose" />
-                </div>
-              </div>
+            </div>
+            <div className="absolute -end-3 top-20 rounded-2xl bg-card px-4 py-3 shadow-soft">
+              <div className="text-[11px] text-muted-foreground">{t("أسبوع الحمل")}</div>
+              <div className="font-display text-2xl font-bold text-primary">32<span className="text-sm text-muted-foreground"> / 40</span></div>
             </div>
           </div>
         </section>
 
-        {/* Role cards */}
-        <section className="mt-16">
-          <h2 className="text-2xl font-extrabold tracking-tight">{t("لكل دور مساحته الخاصة")}</h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        {DEMO_ENABLED && (
+          <div className="mt-16">
+            <DemoLogin />
+          </div>
+        )}
+
+        {/* Role index: an editorial list instead of a grid of identical cards */}
+        <section className="mt-20">
+          <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("لكل دور مساحته الخاصة")}</h2>
+          <ul className="mt-8 border-t border-border">
             {cards.map((c) => {
               const Icon = { "/admin": ShieldCheck, "/doctor": Stethoscope, "/nurse": HeartPulse, "/patient": UserRound, "/library": BookOpen }[c.to];
               return (
-                <Link
-                  key={c.to}
-                  to={c.to}
-                  onClick={(event) => handleCardClick(event, c.requiresAuth)}
-                  className="hover-grow group rounded-2xl border bg-card p-5 shadow-soft"
-                >
-                  <Icon className="size-10 rounded-xl bg-secondary p-2.5 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground" />
-                  <div className="mt-4 font-bold group-hover:text-primary">{t(c.title)}</div>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t(c.desc)}</p>
-                </Link>
+                <li key={c.to} className="border-b border-border">
+                  <Link
+                    to={c.to}
+                    onClick={(event) => handleCardClick(event, c.requiresAuth)}
+                    className="group grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-1 px-2 py-6 transition-colors hover:bg-secondary/70 sm:grid-cols-[auto_14rem_1fr_auto] sm:px-5"
+                  >
+                    <Icon className="size-11 rounded-full bg-secondary p-3 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground" />
+                    <span className="font-display text-2xl font-bold">{t(c.title)}</span>
+                    <span className="col-span-2 text-muted-foreground sm:col-span-1">{t(c.desc)}</span>
+                    <ArrowUpRight className="hidden size-5 text-primary opacity-0 transition-opacity group-hover:opacity-100 sm:block rtl:-scale-x-100" />
+                  </Link>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </section>
 
         <ContactSection />
