@@ -5,6 +5,65 @@ type Language = "ar" | "en";
 type Theme = "light" | "dark";
 
 const english: Record<string, string> = {
+  "احجزي موعدك، تابعي حملك أسبوعاً بأسبوع، واحتفظي بأشعتك وتقاريرك في مكان آمن — بخصوصية كاملة وبدون انتظار.": "Book your appointment, follow your pregnancy week by week, and keep your scans and reports in one safe place — fully private, no waiting.",
+  "فريق القسم": "Department team",
+  "أم تحمل مولودها — رسم توضيحي": "Mother holding her baby — illustration",
+  "رعايتنا لكِ": "Our care for you",
+  "متابعة الحمل والولادة": "Pregnancy & birth care",
+  "متابعة أسبوع بأسبوع، سونار، وخطة ولادة واضحة من أول زيارة لحد ما تشوفي مولودك.": "Week-by-week follow-up, ultrasound, and a clear birth plan from your first visit until you meet your baby.",
+  "أمراض النساء": "Gynecology",
+  "كشف وعلاج اضطرابات الدورة، الأورام الليفية، بطانة الرحم المهاجرة، والالتهابات.": "Diagnosis and treatment of cycle disorders, fibroids, endometriosis, and infections.",
+  "الحقن المجهري والعقم": "IVF & infertility",
+  "تقييم كامل لأسباب تأخر الحمل وخطة علاج مناسبة لحالتك خطوة بخطوة.": "A full assessment of delayed pregnancy causes and a treatment plan suited to you, step by step.",
+  "الفحص الدوري والوقاية": "Screening & prevention",
+  "مسحة عنق الرحم، فحص الثدي، ومتابعة ما بعد الولادة وانقطاع الطمث.": "Cervical screening, breast checks, and postnatal and menopause follow-up.",
+  "إزاي تبدئي؟": "How to start",
+  "أنشئي حسابك": "Create your account",
+  "حساب مريضة في أقل من دقيقة برقم هاتفك وبريدك الإلكتروني.": "A patient account in under a minute with your phone and email.",
+  "احجزي موعدك": "Book your appointment",
+  "اختاري الطبيب والخدمة والوقت المناسب، والسعر واضح قبل الحجز.": "Choose the doctor, service and time that suit you — price clear before booking.",
+  "تابعي ملفك": "Follow your file",
+  "مواعيدك وأشعتك وتحاليلك وفواتيرك محفوظة في صفحتك الخاصة.": "Your appointments, scans, labs and bills kept in your private page.",
+  "خدماتنا وأسعارها": "Our services & prices",
+  "أسعار واضحة من البداية. السعر النهائي يتأكد معكِ قبل أي إجراء.": "Clear prices from the start. The final price is confirmed with you before any procedure.",
+  "ليس لديكِ حساب بعد؟": "No account yet?",
+  "أنشئي حساب مريضة": "Create a patient account",
+  "لديكِ حساب بالفعل؟": "Already have an account?",
+  "حساب المريضة: احجزي مواعيدك وتابعي ملفك من مكان واحد.": "Patient account: book appointments and follow your file in one place.",
+  "حسابات الأطباء والتمريض ينشئها الأدمن مباشرة، ويقومون بتسجيل الدخول فقط.": "Doctor and nurse accounts are created by the admin; they only sign in.",
+  "شارع الجامعة، بجوار المستشفى الجامعي، القاهرة": "University Street, next to the University Hospital, Cairo",
+  "الاتجاهات": "Directions",
+  "السبت – الخميس: 9 صباحاً – 9 مساءً": "Saturday – Thursday: 9 AM – 9 PM",
+  "طوارئ الولادة: على مدار 24 ساعة": "Birth emergencies: 24 hours",
+  "رسالتك من النموذج تصل إلى إدارة القسم، ونرد خلال يوم عمل واحد.": "Your form message reaches department management; we reply within one working day.",
+  "إضافة طبيب أو تمريض": "Add a doctor or nurse",
+  "الأطباء والتمريض لا ينشئون حسابات بأنفسهم. أنشئ الحساب هنا وسلّم بيانات الدخول لصاحبه، أو أرسل له دعوة بالبريد ليضع كلمة مروره بنفسه.": "Doctors and nurses do not create their own accounts. Create the account here and hand over the sign-in details, or email an invite so they set their own password.",
+  "تمريض": "Nurse",
+  "طريقة التسليم": "Delivery method",
+  "كلمة مرور مؤقتة أسلّمها بنفسي": "Temporary password I hand over",
+  "دعوة بالبريد الإلكتروني": "Email invite",
+  "تم إنشاء الحساب.": "Account created.",
+  "تم إنشاء الحساب بنجاح.": "Account created successfully.",
+  "كلمة المرور المؤقتة": "Temporary password",
+  "سلّمها لصاحب الحساب مرة واحدة واطلب منه تغييرها بعد أول دخول. لن تظهر هنا مرة أخرى.": "Hand it to the account owner once and ask them to change it after first sign-in. It will not be shown again.",
+  "نسخ بيانات الدخول": "Copy sign-in details",
+  "تم إرسال دعوة بالبريد ليضع كلمة مروره بنفسه.": "An email invite was sent so they can set their own password.",
+  "أهلاً بكِ في حياة": "Welcome to Hayah",
+  "دي جولة سريعة من دقيقة واحدة تعرّفك على أهم أقسام صفحتك. تقدري تتخطيها في أي وقت.": "A one-minute tour of the main parts of your page. You can skip it any time.",
+  "احجزي موعدك من هنا": "Book your appointment here",
+  "اختاري الطبيب والخدمة واليوم والوقت المناسب، وهيظهر تأكيد الحجز على طول.": "Choose the doctor, service, day and time; booking confirmation appears right away.",
+  "مواعيدك كلها هنا": "All your appointments here",
+  "كل مواعيدك القادمة والسابقة بتظهر في الجدول ده بالتاريخ والوقت والطبيب.": "Upcoming and past appointments appear in this table with date, time and doctor.",
+  "أشعتك وتحاليلك": "Your scans & labs",
+  "ارفعي صور السونار والتحاليل والتقارير هنا، وهتفضل خاصة بيكِ وبالفريق الطبي فقط.": "Upload ultrasound images, labs and reports here; they stay private to you and the medical team.",
+  "أسعار الخدمات": "Service prices",
+  "قائمة أسعار الكشف والسونار والخدمات واضحة هنا قبل ما تحجزي، من غير مفاجآت.": "Consultation, ultrasound and service prices are clear here before you book — no surprises.",
+  "كده خلصنا": "That's it",
+  "لو احتجتِ أي مساعدة، صفحة «تواصل معنا» فيها أرقام القسم ونموذج مراسلة. بالتوفيق وصحتك أهم حاجة عندنا.": "For help, the Contact page has department numbers and a message form. Wishing you good health.",
+  "تخطي": "Skip",
+  "السابق": "Back",
+  "التالي": "Next",
+  "ابدئي": "Start",
   "المستخدمون والصلاحيات": "Users & roles",
   "اختاري الدور المناسب لكل مستخدم. الأطباء والتمريض يحتاجون موافقتك هنا.": "Choose the right role for each user. Doctors and nurses need your approval here.",
   "تم تحديث الدور.": "Role updated.",
@@ -13,13 +72,6 @@ const english: Record<string, string> = {
   "الدور": "Role",
   "لا توجد بيانات.": "No data.",
   "رسم توضيحي": "Illustration",
-  "حسابات تجريبية": "Demo accounts",
-  "جرّبي الموقع بحساب تجريبي": "Try the site with a demo account",
-  "اختاري دوراً وادخلي بنقرة واحدة، بدون تسجيل.": "Pick a role and sign in with one click, no sign-up needed.",
-  "تعذر الدخول بالحساب التجريبي. تأكدي من تشغيل ملف الحسابات التجريبية.": "Couldn't sign in with the demo account. Make sure the demo accounts SQL file has been run.",
-  "لون الموقع": "Site color",
-  "وردي": "Pink",
-  "أزرق": "Blue",
   "رعاية تبدأ من الحياة": "Care that begins with life",
   "ابدئي الآن": "Get started",
   "تصفحي المكتبة التوعوية": "Browse the awareness library",
@@ -151,7 +203,6 @@ const english: Record<string, string> = {
   "كجم": "kg",
   "أطباء": "doctors",
   "خدمة بأسعار واضحة": "services with clear pricing",
-  "نظام واحد يجمع الأطباء والتمريض والمرضى — المواعيد، الحالات، والأسعار في مكان واحد.": "One place for doctors, nurses, and patients to manage appointments, cases, and pricing.",
   "الأطباء، التمريض، المرضى، الأسعار والإيرادات": "Doctors, nurses, patients, pricing, and revenue",
   "المواعيد، الحالات، وتفاصيل كل مريضة": "Appointments, cases, and patient details",
   "المهام، العلامات الحيوية، والغرف": "Tasks, vital signs, and rooms",
@@ -427,13 +478,9 @@ export function translateTitle(title: string, language: Language): string {
     .join(" — ");
 }
 
-export type Palette = "rose" | "sky";
-
 type PreferencesContextValue = {
   language: Language;
   theme: Theme;
-  palette: Palette;
-  setPalette: (palette: Palette) => void;
   setLanguage: (language: Language) => void;
   setTheme: (theme: Theme) => void;
   t: (text: string) => string;
@@ -444,7 +491,6 @@ const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("ar");
   const [theme, setTheme] = useState<Theme>("light");
-  const [palette, setPalette] = useState<Palette>("rose");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -453,8 +499,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       const savedTheme = localStorage.getItem("clinic-theme");
       if (savedLanguage === "ar" || savedLanguage === "en") setLanguage(savedLanguage);
       if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
-      const savedPalette = localStorage.getItem("clinic-palette");
-      if (savedPalette === "rose" || savedPalette === "sky") setPalette(savedPalette);
+      localStorage.removeItem("clinic-palette"); // old blue/pink palette choice, retired
     } finally {
       setReady(true);
     }
@@ -467,9 +512,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("dark", theme === "dark");
     localStorage.setItem("clinic-language", language);
     localStorage.setItem("clinic-theme", theme);
-    document.documentElement.dataset["palette"] = palette;
-    localStorage.setItem("clinic-palette", palette);
-  }, [language, theme, palette, ready]);
+  }, [language, theme, ready]);
 
   // Keep the tab title in the selected language, including after client-side
   // navigations where the router rewrites <title> from the route's head().
@@ -490,8 +533,6 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const value = {
     language,
     theme,
-    palette,
-    setPalette,
     setLanguage,
     setTheme,
     t: (text: string) => (language === "en" ? english[text] ?? text : text),
@@ -507,7 +548,7 @@ export function usePreferences() {
 }
 
 export function PreferencesBar() {
-  const { language, theme, palette, setPalette, setLanguage, setTheme, t } = usePreferences();
+  const { language, theme, setLanguage, setTheme, t } = usePreferences();
   const controlClass = "grid size-9 place-items-center rounded-md border bg-background text-foreground hover:bg-accent";
 
   return (
@@ -533,20 +574,6 @@ export function PreferencesBar() {
         >
           <Moon className="size-4" />
         </button>
-      </div>
-      <div className="flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1" role="group" aria-label={t("لون الموقع")}>
-        {([["rose", "وردي", "oklch(0.72 0.14 6)"], ["sky", "أزرق", "oklch(0.7 0.11 245)"]] as const).map(([value, label, color]) => (
-          <button
-            key={value}
-            type="button"
-            aria-label={t(label)}
-            title={t(label)}
-            aria-pressed={palette === value}
-            onClick={() => setPalette(value)}
-            className={`size-6 rounded-full border-2 transition-transform hover:scale-110 ${palette === value ? "border-foreground" : "border-transparent"}`}
-            style={{ background: color }}
-          />
-        ))}
       </div>
       <label className="flex h-10 items-center gap-2 rounded-md border bg-background px-2.5 text-sm">
         <Languages className="size-4 text-muted-foreground" />

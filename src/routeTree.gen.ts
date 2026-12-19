@@ -11,11 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DoctorRouteImport } from './routes/doctor'
 import { Route as LibraryAdminRouteImport } from './routes/library-admin'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as NurseRouteImport } from './routes/nurse'
 import { Route as PatientRouteImport } from './routes/patient'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LibraryIndexRouteImport } from './routes/library.index'
 import { Route as LibrarySlugRouteImport } from './routes/library.$slug'
 
@@ -29,6 +32,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DoctorRoute = DoctorRouteImport.update({
   id: '/doctor',
   path: '/doctor',
@@ -37,6 +45,11 @@ const DoctorRoute = DoctorRouteImport.update({
 const LibraryAdminRoute = LibraryAdminRouteImport.update({
   id: '/library-admin',
   path: '/library-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NurseRoute = NurseRouteImport.update({
@@ -54,6 +67,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LibraryIndexRoute = LibraryIndexRouteImport.update({
   id: '/library/',
   path: '/library/',
@@ -68,22 +86,28 @@ const LibrarySlugRoute = LibrarySlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
   '/library-admin': typeof LibraryAdminRoute
+  '/login': typeof LoginRoute
   '/nurse': typeof NurseRoute
   '/patient': typeof PatientRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/library/': typeof LibraryIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
   '/library-admin': typeof LibraryAdminRoute
+  '/login': typeof LoginRoute
   '/nurse': typeof NurseRoute
   '/patient': typeof PatientRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/library': typeof LibraryIndexRoute
 }
@@ -91,11 +115,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/contact': typeof ContactRoute
   '/doctor': typeof DoctorRoute
   '/library-admin': typeof LibraryAdminRoute
+  '/login': typeof LoginRoute
   '/nurse': typeof NurseRoute
   '/patient': typeof PatientRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/signup': typeof SignupRoute
   '/library/$slug': typeof LibrarySlugRoute
   '/library/': typeof LibraryIndexRoute
 }
@@ -104,33 +131,42 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/contact'
     | '/doctor'
     | '/library-admin'
+    | '/login'
     | '/nurse'
     | '/patient'
     | '/reset-password'
+    | '/signup'
     | '/library/$slug'
     | '/library/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
+    | '/contact'
     | '/doctor'
     | '/library-admin'
+    | '/login'
     | '/nurse'
     | '/patient'
     | '/reset-password'
+    | '/signup'
     | '/library/$slug'
     | '/library'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/contact'
     | '/doctor'
     | '/library-admin'
+    | '/login'
     | '/nurse'
     | '/patient'
     | '/reset-password'
+    | '/signup'
     | '/library/$slug'
     | '/library/'
   fileRoutesById: FileRoutesById
@@ -138,11 +174,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  ContactRoute: typeof ContactRoute
   DoctorRoute: typeof DoctorRoute
   LibraryAdminRoute: typeof LibraryAdminRoute
+  LoginRoute: typeof LoginRoute
   NurseRoute: typeof NurseRoute
   PatientRoute: typeof PatientRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SignupRoute: typeof SignupRoute
   LibrarySlugRoute: typeof LibrarySlugRoute
   LibraryIndexRoute: typeof LibraryIndexRoute
 }
@@ -163,6 +202,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/doctor': {
       id: '/doctor'
       path: '/doctor'
@@ -175,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/library-admin'
       fullPath: '/library-admin'
       preLoaderRoute: typeof LibraryAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nurse': {
@@ -198,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/library/': {
       id: '/library/'
       path: '/library'
@@ -218,11 +278,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  ContactRoute: ContactRoute,
   DoctorRoute: DoctorRoute,
   LibraryAdminRoute: LibraryAdminRoute,
+  LoginRoute: LoginRoute,
   NurseRoute: NurseRoute,
   PatientRoute: PatientRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SignupRoute: SignupRoute,
   LibrarySlugRoute: LibrarySlugRoute,
   LibraryIndexRoute: LibraryIndexRoute,
 }

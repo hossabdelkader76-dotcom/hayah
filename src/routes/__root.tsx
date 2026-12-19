@@ -135,14 +135,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "HAYAH — Women's Health & Gynecology. Appointments, cases, and pricing for doctors, nursing, and patients in one place.",
+          "HAYAH Obstetrics & Gynecology — book your appointment and follow your pregnancy.",
       },
       { name: "author", content: "HAYAH" },
       { property: "og:title", content: "HAYAH — Women's Health & Gynecology" },
       {
         property: "og:description",
         content:
-          "Women's health and gynecology care — appointments, cases, and pricing for doctors, nursing, and patients in one place.",
+          "Obstetrics & gynecology care — appointments, pregnancy follow-up, scans and reports in your private page.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -8,6 +8,7 @@ import { PatientCard } from "@/components/PatientCard";
 import { PatientSummary } from "@/components/PatientSummary";
 import { ScansPanel } from "@/components/ScansPanel";
 import { BookingSection } from "@/components/BookingSection";
+import { OnboardingTour } from "@/components/OnboardingTour";
 import { egp } from "@/data/clinic";
 import { appointmentDate, appointmentTime, fetchPatientData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
@@ -60,6 +61,7 @@ function PatientPage() {
           : "ملفي، مواعيدي، والفواتير"
       }
     >
+      <OnboardingTour />
       {query.isPending ? (
         <DataLoading />
       ) : query.isError || !data ? (
@@ -96,8 +98,11 @@ function PatientPage() {
           )}
           <PatientSummary p={p} nextVisit={nextVisitLabel} />
           <PatientCard p={p} />
-          <ScansPanel patientId={p.id} canDelete={isAdmin} />
+          <div data-tour="files">
+            <ScansPanel patientId={p.id} canDelete={isAdmin} />
+          </div>
           {!isAdmin && (
+            <div data-tour="booking">
             <BookingSection
               userId={session!.user.id}
               accountName={
@@ -108,7 +113,9 @@ function PatientPage() {
               services={data.services}
               onChanged={() => void query.refetch()}
             />
+            </div>
           )}
+          <div data-tour="appointments">
           <Panel title="مواعيدي">
             {myAppointments.length === 0 ? (
               <DataEmpty message="لا توجد مواعيد بعد." />
@@ -124,6 +131,7 @@ function PatientPage() {
               />
             )}
           </Panel>
+          </div>
           {suggested && (
             <Panel title="مقال مقترح لحالتك">
               <div className="max-w-md">
@@ -143,6 +151,7 @@ function PatientPage() {
               )}
             </Panel>
           )}
+          <div data-tour="prices">
           <Panel title="قائمة أسعار الخدمات">
             <Table
               head={["الخدمة", "السعر"]}
@@ -154,6 +163,7 @@ function PatientPage() {
               ])}
             />
           </Panel>
+          </div>
         </>
       )}
     </Shell>

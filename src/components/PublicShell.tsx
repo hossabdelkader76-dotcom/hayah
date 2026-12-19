@@ -44,6 +44,13 @@ export function PublicShell({
               >
                 {t("المكتبة التوعوية")}
               </Link>
+              <Link
+                to="/contact"
+                className="nav-grow whitespace-nowrap rounded-full px-4 py-1.5 text-sm text-muted-foreground hover:bg-accent"
+                activeProps={{ className: "bg-primary !text-primary-foreground" }}
+              >
+                {t("تواصل معنا")}
+              </Link>
               {session && role ? (
                 <Link
                   to={roleHome[role]}
@@ -52,12 +59,20 @@ export function PublicShell({
                   {t("صفحتي")}
                 </Link>
               ) : (
-                <Link
-                  to="/"
-                  className="nav-grow whitespace-nowrap rounded-full px-4 py-1.5 text-sm text-muted-foreground hover:bg-accent"
-                >
-                  {t("تسجيل الدخول")}
-                </Link>
+                <>
+                  <Link
+                    to="/login"
+                    className="nav-grow whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold text-foreground hover:bg-accent"
+                  >
+                    {t("تسجيل الدخول")}
+                  </Link>
+                  <Link
+                    to="/signup"
+                    className="btn-grow whitespace-nowrap rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                  >
+                    {t("إنشاء حساب")}
+                  </Link>
+                </>
               )}
             </nav>
             <div className="hidden sm:block">

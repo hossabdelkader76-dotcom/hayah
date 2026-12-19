@@ -27,3 +27,17 @@ export const doctors = [
 
 export const egp = (n: number, language: "ar" | "en" = "ar") =>
   `${n.toLocaleString(language === "en" ? "en-US" : "ar-EG")} ${language === "en" ? "EGP" : "ج.م"}`;
+
+/**
+ * Department contact details shown on the Contact page and home page.
+ * Edit these in one place before launch with the real address/numbers.
+ */
+export const clinicContact = {
+  department: "قسم النساء والتوليد",
+  address: "شارع الجامعة، بجوار المستشفى الجامعي، القاهرة",
+  phones: ["0100 123 4567", "02 2365 4321"],
+  email: "obgyn@hayah-clinic.example",
+  hours: "السبت – الخميس: 9 صباحاً – 9 مساءً",
+  emergency: "طوارئ الولادة: على مدار 24 ساعة",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Cairo+University+Hospital",
+};

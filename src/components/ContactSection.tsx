@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { CheckCircle2, Mail, MessageCircle, Phone, Send } from "lucide-react";
+import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send, Siren } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
 import { sendContactMessage } from "@/lib/extras";
+import { clinicContact } from "@/data/clinic";
 
 const field =
   "w-full rounded-2xl border bg-background px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -48,9 +49,35 @@ export function ContactSection() {
             {t("لديكِ سؤال أو استفسار؟ اكتبي لنا وسيرد عليكِ فريق القسم.")}
           </p>
           <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
-            <li className="flex items-center gap-3"><Mail className="size-4 text-primary" /> {t("البريد الإلكتروني")}</li>
-            <li className="flex items-center gap-3"><Phone className="size-4 text-primary" /> {t("رقم الهاتف")}</li>
+            <li className="flex items-start gap-3">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
+              <span>
+                {t(clinicContact.address)}{" "}
+                <a href={clinicContact.mapsUrl} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">
+                  {t("الاتجاهات")}
+                </a>
+              </span>
+            </li>
+            {clinicContact.phones.map((phone) => (
+              <li key={phone} className="flex items-center gap-3">
+                <Phone className="size-4 shrink-0 text-primary" />
+                <a href={`tel:${phone.replaceAll(" ", "")}`} dir="ltr" className="hover:text-primary">{phone}</a>
+              </li>
+            ))}
+            <li className="flex items-center gap-3">
+              <Mail className="size-4 shrink-0 text-primary" />
+              <a href={`mailto:${clinicContact.email}`} dir="ltr" className="hover:text-primary">{clinicContact.email}</a>
+            </li>
+            <li className="flex items-center gap-3">
+              <Clock className="size-4 shrink-0 text-primary" /> {t(clinicContact.hours)}
+            </li>
+            <li className="flex items-center gap-3 font-medium text-foreground">
+              <Siren className="size-4 shrink-0 text-primary" /> {t(clinicContact.emergency)}
+            </li>
           </ul>
+          <p className="mt-4 text-xs text-muted-foreground">
+            {t("رسالتك من النموذج تصل إلى إدارة القسم، ونرد خلال يوم عمل واحد.")}
+          </p>
         </div>
 
         {sent ? (

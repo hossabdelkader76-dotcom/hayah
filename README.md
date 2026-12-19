@@ -1,37 +1,43 @@
-# Hayah (حياة) — Obstetrics & Gynecology Hospital Information System
+# Hayah (حياة) — Obstetrics & Gynecology Department Website
 
-A bilingual (Arabic RTL / English) web app for an Obstetrics & Gynecology department. Doctors, nurses, patients and admins each get their own dashboard, backed by a PostgreSQL database with row-level security.
+A bilingual (Arabic RTL / English) website for an Obstetrics & Gynecology
+department. The public site is patient-facing: services, prices, awareness
+library, contact page, patient sign-up and booking. Doctors, nurses and the
+admin sign in to their own dashboards (their accounts are created by the
+admin — staff never sign up themselves).
 
 ## Features
-- Role-based dashboards: admin, doctor, nurse, patient
+- Patient-facing home page: care areas, how booking works, services & prices
+- Separate pages: `/signup` (patients only), `/login` (everyone), `/contact`
+- One-time guided tour after a new patient account is created (never on
+  normal sign-in), pointing at each section it describes
+- Role dashboards: admin, doctor, nurse, patient (Supabase Auth + RLS)
+- Admin creates doctor/nurse accounts (temporary password to hand over, or
+  email invite) from the Admin page — needs `SUPABASE_SERVICE_ROLE_KEY`
 - Patient self-booking (30-minute slots, 14-day window, Cairo timezone)
-- Admin analytics: revenue vs. outstanding, cases per doctor, patients by status, patient search
-- Price list, billing, nurse tasks, patient vitals and pregnancy tracking
-- Contact form on the home page and an admin inbox for the messages
-- Patient scan / lab / report uploads (private storage, signed links)
-- Awareness library with admin article editor
-- Arabic/English toggle, light/dark mode, and two color palettes (light pink and light blue)
-- Admin user management: approve doctors and nurses by changing a user's role
-- One-click demo accounts for every role (optional)
+- Awareness library with real articles, search and categories
+- Contact form → admin inbox; patient scan/lab/report uploads (private)
+- White design with soft muted pink accents; Arabic/English, light/dark
 
 ## Stack
-React 19 + TanStack Start, Tailwind CSS 4, shadcn/ui, Recharts, Supabase (Postgres + Auth + RLS).
+React 19 + TanStack Start, Tailwind CSS 4, shadcn/ui, Recharts,
+Supabase (Postgres + Auth + Row Level Security + Storage).
 
 ## Run locally
-1. Create your own Supabase project.
-2. In the Supabase SQL editor run, in order: `drizzle/migrations/0000_obgyn_department.sql` (schema, policies, seed data), then `drizzle/migrations/0001_hayah_extras.sql` (contact messages + file uploads). Optional: `docs/BOOKING_DB.sql`.
-3. `cp .env.example .env` and fill in your project's URL and publishable key.
-4. `npm install && npm run dev`
-5. Sign up. The first account becomes the admin (see `docs/DB_HARDENING.md` for the note on this).
+1. Create a Supabase project.
+2. In the Supabase SQL editor run, in order:
+   `drizzle/migrations/0000_obgyn_department.sql`, then
+   `drizzle/migrations/0001_hayah_extras.sql`.
+3. Optional test accounts (3 per role, not shown in the UI):
+   run `docs/TEST_ACCOUNTS.sql`. Delete before real launch.
+4. `cp .env.example .env` and fill in your Supabase values.
+5. `npm install && npm run dev`
 
-## Demo accounts (optional)
-Run `docs/DEMO_ACCOUNTS.sql` in the Supabase SQL editor. It creates `admin@`, `doctor@`, `nurse@` and `patient@hayah.demo` (password `Hayah@2026`), each linked to seeded data. Set `VITE_SHOW_DEMO_LOGIN=true` in `.env` to show the one-click demo panel on the home page. Delete the accounts (`delete from auth.users where email like '%@hayah.demo';`) and the variable before real use.
+## Update the GitHub repo & share with the team
+See `docs/DEPLOYMENT.md` for the full step-by-step: pushing this code to
+https://github.com/Nabolya/hayah, inviting teammates as collaborators
+(Settings → Collaborators), and deploying publicly on Vercel with the
+required environment variables.
 
-## Put it online (Vercel)
-1. Push the repo to GitHub, then import it at vercel.com.
-2. Add these environment variables: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (and optionally `VITE_SHOW_DEMO_LOGIN=true`).
-3. Deploy. In Supabase, add the Vercel address under Authentication > URL Configuration.
-
-Tests: `npm test`. Production build: `npm run build`.
-
-Database diagram: `docs/ERD.md`.
+Tests: `npm test` · Typecheck: `npm run typecheck` · Build: `npm run build`
+Database diagram: `docs/ERD.md`

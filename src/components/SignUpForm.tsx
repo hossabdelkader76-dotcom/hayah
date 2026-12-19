@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { usePreferences } from "@/components/Preferences";
 import {
@@ -17,14 +18,6 @@ import {
   validateRequired,
 } from "@/lib/validation";
 
-type RequestedRole = "patient" | "doctor" | "nurse";
-
-const roles: { value: RequestedRole; label: string }[] = [
-  { value: "patient", label: "مريضة" },
-  { value: "doctor", label: "طبيب" },
-  { value: "nurse", label: "ممرض/ة" },
-];
-
 type FieldErrors = {
   fullName?: string | undefined;
   email?: string | undefined;
@@ -33,13 +26,17 @@ type FieldErrors = {
   confirmPassword?: string | undefined;
 };
 
+/**
+ * Patient self sign-up only. Doctors and nurses never sign up here:
+ * the admin creates their accounts (Admin page) and they only sign in.
+ */
 export function SignUpForm() {
   const { t } = usePreferences();
-  const [role, setRole] = useState<RequestedRole>("patient");
+  const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState("");
-  const [created, setCreated] = useState<{ role: RequestedRole; signedIn: boolean } | null>(null);
+  const [created, setCreated] = useState<{ signedIn: boolean } | null>(null);
 
   function clearFieldError(field: keyof FieldErrors) {
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
@@ -81,7 +78,7 @@ export function SignUpForm() {
           data: {
             full_name: fullName,
             phone: phone || null,
-            requested_role: role,
+            requested_role: "patient",
           },
         },
       });
@@ -94,9 +91,17 @@ export function SignUpForm() {
 
       // data.session is set when email confirmation is disabled: the user
       // is already signed in, so don't tell them to check their email.
-      setCreated({ role, signedIn: !!data.session });
+      setCreated({ signedIn: !!data.session });
       form.reset();
-      setRole("patient");
+      // Brand-new account: show the one-time guided tour on the first
+      // visit to the patient page (now, or after email confirmation).
+      // Normal sign-ins never set this flag, so they never see the tour.
+      try {
+        localStorage.setItem("hayah-onboarding", "pending");
+      } catch {
+        /* storage unavailable: tour simply will not show */
+      }
+      if (data.session) await navigate({ to: "/patient" });
     } catch (signupError) {
       setError(t(authErrorKey(signupError as Error, "تعذر إنشاء الحساب.")));
     } finally {
@@ -107,7 +112,7 @@ export function SignUpForm() {
   return (
     <section className="rounded-2xl border bg-card p-5 shadow-soft sm:p-6">
       <h2 className="text-xl font-semibold">{t("إنشاء حساب")}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{t("أنشئ حساباً واختر نوعه للبدء.")}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t("حساب المريضة: احجزي مواعيدك وتابعي ملفك من مكان واحد.")}</p>
 
       <form className="mt-5 space-y-4" onSubmit={handleSubmit} noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -190,38 +195,6 @@ export function SignUpForm() {
           </label>
         </div>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium">{t("نوع الحساب")}</legend>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {roles.map((option) => (
-              <label
-                key={option.value}
-                className={`hover-grow flex cursor-pointer items-center gap-2 rounded-lg border p-3 text-sm ${
-                  role === option.value ? "border-primary bg-primary/5" : "bg-background"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="role"
-                  value={option.value}
-                  checked={role === option.value}
-                  onChange={() => setRole(option.value)}
-                  className="accent-primary"
-                />
-                {t(option.label)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        {role !== "patient" && (
-          <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-            {t(
-              "اختيار الطبيب أو التمريض يحفظ طلبك مع بيانات التسجيل فقط؛ لا تُمنح صلاحيات الكادر قبل إعداد وموافقة الأدمن.",
-            )}
-          </p>
-        )}
-
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}
@@ -229,13 +202,9 @@ export function SignUpForm() {
         )}
         {created && (
           <p role="status" className="rounded-lg bg-muted p-3 text-sm">
-            {created.role !== "patient"
-              ? t(
-                  "تم إنشاء الحساب وحفظ الدور المطلوب. لا تُفعّل صلاحيات الكادر إلا بعد إعداد وموافقة الأدمن.",
-                )
-              : created.signedIn
-                ? t("تم إنشاء الحساب وتسجيل الدخول.")
-                : t("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده.")}
+            {created.signedIn
+              ? t("تم إنشاء الحساب وتسجيل الدخول.")
+              : t("تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده.")}
           </p>
         )}
 
@@ -246,6 +215,9 @@ export function SignUpForm() {
         >
           {submitting ? t("جاري إنشاء الحساب...") : t("إنشاء حساب")}
         </button>
+        <p className="text-xs text-muted-foreground">
+          {t("حسابات الأطباء والتمريض ينشئها الأدمن مباشرة، ويقومون بتسجيل الدخول فقط.")}
+        </p>
       </form>
     </section>
   );

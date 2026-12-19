@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img" aria-label="Mother holding her baby">
+  <rect width="400" height="480" fill="#fff7f8"/>
+  <path d="M40 480V210a160 160 0 0 1 320 0v270Z" fill="#fbe9ed"/>
+  <path d="M90 480V225a110 110 0 0 1 220 0v255Z" fill="#ffffff"/>
+  <circle cx="200" cy="150" r="34" fill="#e8b3c0"/>
+  <path d="M200 118c-26 0-40 20-40 46 0 30 14 52 40 52s40-22 40-52c0-26-14-46-40-46Z" fill="#8a5a64"/>
+  <circle cx="200" cy="162" r="26" fill="#f6d7c3"/>
+  <path d="M200 196c-52 0-78 44-78 108v176h156V304c0-64-26-108-78-108Z" fill="#cf7d92"/>
+  <path d="M128 330c22 34 48 50 78 50 24 0 46-10 62-30l-14-26c-14 16-30 24-48 24-22 0-42-12-58-34Z" fill="#e8b3c0"/>
+  <ellipse cx="212" cy="322" rx="46" ry="34" transform="rotate(-18 212 322)" fill="#ffffff"/>
+  <circle cx="176" cy="300" r="17" fill="#f6d7c3"/>
+  <path d="M176 286c8-6 18-4 22 4-7 2-15 1-22-4Z" fill="#8a5a64"/>
+  <path d="M196 330c14 4 30 2 42-6" stroke="#e8b3c0" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M92 420c-10-26 2-48 24-58 2 24-6 44-24 58Z" fill="#e8b3c0" opacity=".7"/>
+  <path d="M308 420c10-26-2-48-24-58-2 24 6 44 24 58Z" fill="#e8b3c0" opacity=".7"/>
+</svg>

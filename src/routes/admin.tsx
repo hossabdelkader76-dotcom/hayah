@@ -10,6 +10,7 @@ import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { egp } from "@/data/clinic";
 import { billDue, billTotal, fetchAdminData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
+import { createStaffAccount, type CreateStaffResult, type StaffRole } from "@/lib/staff.functions";
 
 export const Route = createFileRoute("/admin")({
   beforeLoad: () => requireRole("admin"),
@@ -34,6 +35,102 @@ function useMounted() {
 }
 
 const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+
+/** Admin creates doctor/nurse accounts; staff only sign in afterwards. */
+function StaffAccountPanel() {
+  const { t } = usePreferences();
+  const qc = useQueryClient();
+  const [result, setResult] = useState<CreateStaffResult | null>(null);
+  const mutation = useMutation({
+    mutationFn: (input: {
+      fullName: string;
+      email: string;
+      phone: string;
+      role: StaffRole;
+      mode: "password" | "invite";
+    }) => createStaffAccount({ data: input }),
+    onSuccess: (r) => {
+      setResult(r);
+      toast.success(t("تم إنشاء الحساب."));
+      void qc.invalidateQueries({ queryKey: ["clinic"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : t("تعذر إنشاء الحساب.")),
+  });
+
+  return (
+    <Panel title="إضافة طبيب أو تمريض">
+      <p className="mb-4 text-sm text-muted-foreground">
+        {t("الأطباء والتمريض لا ينشئون حسابات بأنفسهم. أنشئ الحساب هنا وسلّم بيانات الدخول لصاحبه، أو أرسل له دعوة بالبريد ليضع كلمة مروره بنفسه.")}
+      </p>
+      <form
+        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          setResult(null);
+          mutation.mutate({
+            fullName: String(fd.get("fullName") ?? ""),
+            email: String(fd.get("email") ?? ""),
+            phone: String(fd.get("phone") ?? ""),
+            role: String(fd.get("role")) as StaffRole,
+            mode: String(fd.get("mode")) as "password" | "invite",
+          });
+          e.currentTarget.reset();
+        }}
+      >
+        <input name="fullName" required placeholder={t("الاسم الكامل")} aria-label={t("الاسم الكامل")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
+        <input name="email" type="email" required dir="ltr" placeholder="name@example.com" aria-label={t("البريد الإلكتروني")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
+        <input name="phone" dir="ltr" inputMode="tel" placeholder={t("رقم الهاتف (اختياري)")} aria-label={t("رقم الهاتف (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
+        <select name="role" aria-label={t("الدور")} className="rounded-xl border bg-background px-4 py-2.5 text-sm">
+          <option value="doctor">{t("طبيب")}</option>
+          <option value="nurse">{t("تمريض")}</option>
+        </select>
+        <select name="mode" aria-label={t("طريقة التسليم")} className="rounded-xl border bg-background px-4 py-2.5 text-sm">
+          <option value="password">{t("كلمة مرور مؤقتة أسلّمها بنفسي")}</option>
+          <option value="invite">{t("دعوة بالبريد الإلكتروني")}</option>
+        </select>
+        <button
+          type="submit"
+          disabled={mutation.isPending}
+          className="btn-grow rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+        >
+          {mutation.isPending ? t("جاري إنشاء الحساب...") : t("إنشاء الحساب")}
+        </button>
+      </form>
+      {result && (
+        <div role="status" className="mt-4 rounded-xl bg-secondary p-4 text-sm">
+          <p className="font-semibold">{t("تم إنشاء الحساب بنجاح.")}</p>
+          <p className="mt-1" dir="ltr">{result.email}</p>
+          {result.temporaryPassword ? (
+            <>
+              <p className="mt-1">
+                {t("كلمة المرور المؤقتة")}: <b dir="ltr">{result.temporaryPassword}</b>
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                {t("سلّمها لصاحب الحساب مرة واحدة واطلب منه تغييرها بعد أول دخول. لن تظهر هنا مرة أخرى.")}
+              </p>
+              <button
+                type="button"
+                className="mt-2 rounded-full border bg-card px-4 py-1.5 text-xs font-medium hover:bg-accent"
+                onClick={() =>
+                  void navigator.clipboard.writeText(
+                    `${result.email} / ${result.temporaryPassword}`,
+                  )
+                }
+              >
+                {t("نسخ بيانات الدخول")}
+              </button>
+            </>
+          ) : (
+            <p className="mt-1 text-muted-foreground">
+              {t("تم إرسال دعوة بالبريد ليضع كلمة مروره بنفسه.")}
+            </p>
+          )}
+        </div>
+      )}
+    </Panel>
+  );
+}
 
 function Admin() {
   const { language, t } = usePreferences();
@@ -227,6 +324,7 @@ function Admin() {
               />
             </Panel>
           </div>
+          <StaffAccountPanel />
           <Panel title="المستخدمون والصلاحيات">
             <p className="mb-4 text-sm text-muted-foreground">
               {t("اختاري الدور المناسب لكل مستخدم. الأطباء والتمريض يحتاجون موافقتك هنا.")}
