@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { getRequest } from "@tanstack/react-start/server";
 
 /**
  * Admin-only staff account creation (doctors & nurses).
@@ -72,9 +73,17 @@ export const createStaffAccount = createServerFn({ method: "POST" })
     const password = data.mode === "password" ? temporaryPassword() : null;
     const metadata = { full_name: data.fullName, phone: data.phone ?? null };
 
+    // Invite links must land on the set-password page; without redirectTo
+    // Supabase sends them to the site home with a session hash and no UI to
+    // set a password, so the staff member can never sign in.
+    const origin =
+      getRequest().headers.get("origin") ?? "https://hayah-beige.vercel.app";
     const created =
       data.mode === "invite"
-        ? await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, { data: metadata })
+        ? await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
+            data: metadata,
+            redirectTo: `${origin}/reset-password`,
+          })
         : await supabaseAdmin.auth.admin.createUser({
             email: data.email,
             password: password!,

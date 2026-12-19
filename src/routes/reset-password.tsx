@@ -79,7 +79,7 @@ function ResetPasswordPage() {
       }
       setDone(true);
       await supabase.auth.signOut();
-      setTimeout(() => void navigate({ to: "/" }), 1500);
+      setTimeout(() => void navigate({ to: "/login" }), 1500);
     } catch (updateError) {
       setError(t(authErrorKey(updateError as Error, "تعذر تغيير كلمة المرور.")));
     } finally {
@@ -124,7 +124,7 @@ function ResetPasswordPage() {
                 {t("رابط الاستعادة غير صالح أو منتهي. اطلب رابطاً جديداً من صفحة تسجيل الدخول.")}
               </p>
               <Link
-                to="/"
+                to="/login"
                 className="btn-grow mt-4 inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
               >
                 {t("تسجيل الدخول")}

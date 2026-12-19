@@ -76,7 +76,7 @@ export function SignUpForm() {
         email,
         password,
         options: {
-          emailRedirectTo: window.location.origin,
+          emailRedirectTo: `${window.location.origin}/login`,
           data: {
             full_name: fullName,
             phone: phone || null,
