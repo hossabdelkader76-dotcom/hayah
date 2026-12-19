@@ -37,6 +37,29 @@ function useMounted() {
 
 const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
+/**
+ * Shared Recharts tooltip styling. The default tooltip is a white box with
+ * text colored by the series color (pale pink), which is unreadable —
+ * especially in dark mode. Use the themed popover surface + foreground so
+ * contrast is correct in both light and dark themes.
+ */
+const CHART_TOOLTIP_PROPS = {
+  contentStyle: {
+    backgroundColor: "var(--popover)",
+    border: "1px solid var(--border)",
+    borderRadius: 12,
+    boxShadow: "0 8px 24px rgb(0 0 0 / 0.18)",
+    color: "var(--popover-foreground)",
+    fontSize: 13,
+    padding: "8px 12px",
+  },
+  labelStyle: { color: "var(--popover-foreground)", fontWeight: 600, marginBottom: 2 },
+  itemStyle: { color: "var(--popover-foreground)" },
+  cursor: { fill: "var(--muted)", fillOpacity: 0.55 },
+} as const;
+
+const CHART_TICK = { fontSize: 11, fill: "var(--muted-foreground)" } as const;
+
 /** Admin creates doctor/nurse accounts; staff only sign in afterwards. */
 function StaffAccountPanel() {
   const { t } = usePreferences();
@@ -231,7 +254,7 @@ function Admin() {
                           <Cell key={i} fill={CHART_COLORS[i]} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(v) => egp(Number(v), language)} />
+                      <Tooltip {...CHART_TOOLTIP_PROPS} formatter={(v) => egp(Number(v), language)} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
@@ -249,9 +272,9 @@ function Admin() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={casesData}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} width={28} />
-                      <Tooltip cursor={{ fill: "var(--muted)" }} />
+                      <XAxis dataKey="name" tick={CHART_TICK} tickLine={false} axisLine={false} />
+                      <YAxis allowDecimals={false} tick={CHART_TICK} tickLine={false} axisLine={false} width={28} />
+                      <Tooltip {...CHART_TOOLTIP_PROPS} />
                       <Bar dataKey="cases" fill="var(--chart-1)" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -266,7 +289,7 @@ function Admin() {
                           <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip {...CHART_TOOLTIP_PROPS} />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
