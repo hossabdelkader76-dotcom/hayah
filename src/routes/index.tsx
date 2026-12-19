@@ -43,11 +43,11 @@ export const Route = createFileRoute("/")({
         content:
           "Book your appointment, follow your pregnancy week by week, and keep your scans and reports in one safe place.",
       },
-      { property: "og:image", content: "https://hayah.vercel.app/logo.svg" },
+      { property: "og:image", content: "https://hayah-beige.vercel.app/logo.svg" },
       { property: "og:url", content: "https://hayah.vercel.app" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://hayah.vercel.app/logo.svg" },
+      { name: "twitter:image", content: "https://hayah-beige.vercel.app/logo.svg" },
       { name: "twitter:title", content: "HAYAH — Obstetrics & Gynecology" },
       {
         name: "twitter:description",

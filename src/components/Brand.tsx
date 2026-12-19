@@ -43,17 +43,30 @@ export function BrandFooter() {
   );
 }
 
-/** The Hayah mark: a soft lotus inside an arch (care, birth, new life). */
+/** The Hayah mark: two cupped hands holding a soft glowing orb (nurturing care, new life). */
 export function HayahMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <defs>
+        <radialGradient id="hayah-glow" cx="50%" cy="42%" r="65%">
+          <stop offset="0%" stopColor="#fbe3e6" />
+          <stop offset="55%" stopColor="#f3c3cb" />
+          <stop offset="100%" stopColor="#e5a3b1" />
+        </radialGradient>
+      </defs>
       <rect width="64" height="64" rx="16" fill="#ffffff" />
-      <path d="M14 54V30a18 18 0 0 1 36 0v24" fill="none" strokeWidth="2.4" strokeLinecap="round" style={{ stroke: "var(--rose)" }} />
-      <path d="M32 14c3.2 4.6 4.8 8.6 4.8 12.4 0 4.7-2.1 7.6-4.8 7.6s-4.8-2.9-4.8-7.6c0-3.8 1.6-7.8 4.8-12.4Z" style={{ fill: "var(--primary)" }} />
-      <path d="M20.5 21.5c4.8 1.6 8.3 4 10.4 7.1 2.3 3.4 2.2 6.6.4 8.2-1.9 1.6-5 .7-7.7-2.4-2.4-2.8-3.5-7-3.1-12.9Z" style={{ fill: "var(--rose)" }} />
-      <path d="M43.5 21.5c.4 5.9-.7 10.1-3.1 12.9-2.7 3.1-5.8 4-7.7 2.4-1.8-1.6-1.9-4.8.4-8.2 2.1-3.1 5.6-5.5 10.4-7.1Z" style={{ fill: "var(--rose)" }} />
-      <path d="M17 39.5c4.9 4.9 9.8 7.3 15 7.3s10.1-2.4 15-7.3c-1.7 6.3-7.3 10.5-15 10.5S18.7 45.8 17 39.5Z" style={{ fill: "var(--primary)" }} />
-      <circle cx="32" cy="54" r="1.8" style={{ fill: "var(--primary)" }} />
+      <circle cx="32" cy="22.5" r="14" fill="#f6d3d9" opacity="0.4" />
+      <circle cx="32" cy="22.5" r="10.5" fill="url(#hayah-glow)" />
+      <g fill="none" stroke="#5b2a3d" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 57C21 48.5 17.2 42.8 14 36.8 11.6 32.3 10.5 26.8 11.2 20.8" />
+        <path d="M15 19.6c-.3 5.2.7 9.8 3 14" />
+        <path d="M18.8 21.2c-.1 4.6 1 8.8 3.2 12.4" />
+        <path d="M14 36.8c3-1.6 6.2-.7 8.6 2.2" />
+        <path d="M42 57c1-8.5 4.8-14.2 8-20.2 2.4-4.5 3.5-10 2.8-16" />
+        <path d="M49 19.6c.3 5.2-.7 9.8-3 14" />
+        <path d="M45.2 21.2c.1 4.6-1 8.8-3.2 12.4" />
+        <path d="M50 36.8c-3-1.6-6.2-.7-8.6 2.2" />
+      </g>
     </svg>
   );
 }
