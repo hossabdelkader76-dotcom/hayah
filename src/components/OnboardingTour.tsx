@@ -64,6 +64,17 @@ export function OnboardingTour() {
   const step = steps[index];
 
   useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") finish();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // finish is stable enough for this one-time tour
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
+
+  useEffect(() => {
     if (!active || !step) return;
     if (!step.target) {
       setRect(null);
@@ -108,13 +119,18 @@ export function OnboardingTour() {
     transform: "translate(-50%, -50%)",
   };
   if (rect && typeof window !== "undefined") {
+    const popupHeight = 260;
     const below = rect.bottom + 12;
-    const fitsBelow = below + 220 < window.innerHeight;
+    const fitsBelow = below + popupHeight <= window.innerHeight - 16;
+    const rawTop = fitsBelow ? below : rect.top - popupHeight - 12;
     style = {
       position: "fixed",
       width: popupWidth,
       left: Math.max(16, Math.min(rect.left, window.innerWidth - popupWidth - 16)),
-      top: fitsBelow ? below : Math.max(16, rect.top - 232),
+      // Always keep the whole dialog inside the viewport.
+      top: Math.max(16, Math.min(rawTop, window.innerHeight - popupHeight - 16)),
+      maxHeight: "calc(100dvh - 32px)",
+      overflowY: "auto",
     };
   }
 

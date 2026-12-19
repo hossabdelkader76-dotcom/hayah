@@ -15,16 +15,27 @@ export function ContactSection() {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "", website: "" });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (form.website) return; // honeypot: real users never fill this hidden field
-    if (form.name.trim().length < 2) return void toast.error(t("الاسم قصير جداً"));
-    if (!form.email.trim() && !form.phone.trim())
-      return void toast.error(t("أدخلي البريد الإلكتروني أو رقم الهاتف ليتمكن الفريق من الرد."));
-    if (form.message.trim().length < 5) return void toast.error(t("الرسالة قصيرة جداً"));
+    const validationError =
+      form.name.trim().length < 2
+        ? "الاسم قصير جداً"
+        : !form.email.trim() && !form.phone.trim()
+          ? "أدخلي البريد الإلكتروني أو رقم الهاتف ليتمكن الفريق من الرد."
+          : form.message.trim().length < 5
+            ? "الرسالة قصيرة جداً"
+            : null;
+    if (validationError) {
+      setErrorMessage(validationError);
+      toast.error(t(validationError));
+      return;
+    }
+    setErrorMessage(null);
     setSending(true);
     try {
       await sendContactMessage(form);
@@ -32,11 +43,11 @@ export function ContactSection() {
       setForm({ name: "", email: "", phone: "", message: "", website: "" });
       toast.success(t("تم إرسال رسالتك. شكراً لتواصلك!"));
     } catch {
-      toast.error(
-        isSupabaseConfigured
-          ? t("تعذر إرسال الرسالة. حاولي مرة أخرى.")
-          : t("الخدمة غير متاحة حالياً. حاول مرة أخرى بعد قليل أو تواصل مع إدارة القسم."),
-      );
+      const message = isSupabaseConfigured
+        ? "تعذر إرسال الرسالة. حاولي مرة أخرى."
+        : "الخدمة غير متاحة حالياً. حاول مرة أخرى بعد قليل أو تواصل مع إدارة القسم.";
+      setErrorMessage(message);
+      toast.error(t(message));
     } finally {
       setSending(false);
     }
@@ -116,6 +127,11 @@ export function ContactSection() {
             </label>
             {/* Honeypot, hidden from people and screen readers */}
             <input tabIndex={-1} autoComplete="off" aria-hidden className="hidden" value={form.website} onChange={set("website")} />
+            {errorMessage && (
+              <p role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/5 p-3 text-sm font-medium text-destructive">
+                {t(errorMessage)}
+              </p>
+            )}
             <button
               type="submit"
               disabled={sending}

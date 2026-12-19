@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PreferencesProvider } from "../components/Preferences";
 import { AuthProvider } from "../lib/auth";
+import { Toaster } from "../components/ui/sonner";
 
 /**
  * 404/error screens render outside PreferencesProvider, so read the saved
@@ -191,6 +192,7 @@ function RootComponent() {
           <RouteProgress />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
+          <Toaster richColors closeButton position="top-center" />
         </AuthProvider>
       </PreferencesProvider>
     </QueryClientProvider>

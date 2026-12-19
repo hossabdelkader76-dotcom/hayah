@@ -447,6 +447,7 @@ const english: Record<string, string> = {
   "جاري تأكيد الحجز...": "Confirming booking...",
   "تم تأكيد حجزك.": "Your booking is confirmed.",
   "يرجى اختيار الخدمة أولاً.": "Please choose a service first.",
+  "يرجى اختيار الطبيب والتاريخ والوقت أولاً.": "Please choose a doctor, date and time first.",
   "هذا الموعد تم حجزه للتو. اختر وقتاً آخر.":
     "This time was just booked. Please pick another time.",
   "تعذر إتمام الحجز. حاول مرة أخرى، وإذا استمرت المشكلة تواصل مع إدارة القسم.":

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Panel } from "@/components/Shell";
 import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { FieldError, focusFirstInvalid, inputClassName } from "@/components/form-fields";
@@ -138,8 +139,14 @@ export function BookingSection({
     };
     try {
       if (patientId) {
-        const { error } = await supabase.from("patients").update(row).eq("id", patientId);
+        const { data, error } = await supabase
+          .from("patients")
+          .update(row)
+          .eq("id", patientId)
+          .select("id");
         if (error) throw error;
+        // RLS can make an update match zero rows without an error.
+        if (!data || data.length === 0) throw new Error("profile update matched no rows");
       } else {
         const { data, error } = await supabase
           .from("patients")
@@ -150,10 +157,13 @@ export function BookingSection({
         setSavedPatientId(data.id);
       }
       setProfileSaved(true);
+      toast.success(t("تم حفظ ملفك."));
       setEditingProfile(false);
       onChanged();
     } catch {
-      setProfileError("تعذر حفظ الملف. حاول مرة أخرى، وإذا استمرت المشكلة تواصل مع إدارة القسم.");
+      const message = "تعذر حفظ الملف. حاول مرة أخرى، وإذا استمرت المشكلة تواصل مع إدارة القسم.";
+      setProfileError(message);
+      toast.error(t(message));
     } finally {
       setSavingProfile(false);
     }
@@ -200,9 +210,15 @@ export function BookingSection({
   }
 
   async function confirmBooking() {
-    if (!patientId || !doctor || !activeDay || !selectedSlot) return;
+    if (!patientId || !doctor || !activeDay || !selectedSlot) {
+      const message = "يرجى اختيار الطبيب والتاريخ والوقت أولاً.";
+      setBookingError(message);
+      toast.error(t(message));
+      return;
+    }
     if (purpose === "service" && !service) {
       setBookingError("يرجى اختيار الخدمة أولاً.");
+      toast.error(t("يرجى اختيار الخدمة أولاً."));
       return;
     }
     setBooking(true);
@@ -221,6 +237,13 @@ export function BookingSection({
           ? "هذا الموعد تم حجزه للتو. اختر وقتاً آخر."
           : "تعذر إتمام الحجز. حاول مرة أخرى، وإذا استمرت المشكلة تواصل مع إدارة القسم.",
       );
+      toast.error(
+        t(
+          error.code === "23505"
+            ? "هذا الموعد تم حجزه للتو. اختر وقتاً آخر."
+            : "تعذر إتمام الحجز. حاول مرة أخرى، وإذا استمرت المشكلة تواصل مع إدارة القسم.",
+        ),
+      );
       if (error.code === "23505") {
         setSelectedSlot(null);
         void busyQuery.refetch();
@@ -237,6 +260,7 @@ export function BookingSection({
         () => undefined,
       );
     setBooking(false);
+    toast.success(t("تم تأكيد حجزك."));
     setBookedSummary(
       `${t(type)} — ${t(doctor.name)} — ${t(activeDay.weekday)} ${activeDay.date} — ${selectedSlot.time}`,
     );
