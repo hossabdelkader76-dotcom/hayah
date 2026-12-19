@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import { usePreferences } from "@/components/Preferences";
 import {
   FieldError,
@@ -195,6 +195,11 @@ export function SignUpForm() {
           </label>
         </div>
 
+        {!isSupabaseConfigured && (
+          <p role="status" className="rounded-lg bg-muted p-3 text-sm">
+            {t("الخدمة غير متاحة حالياً. حاول مرة أخرى بعد قليل أو تواصل مع إدارة القسم.")}
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             {error}

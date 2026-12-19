@@ -23,6 +23,8 @@ export function authErrorKey(
   const code = typeof error === "string" ? "" : (error?.code ?? "");
   const m = message.toLowerCase();
 
+  if (m.includes("not configured") || m.includes("service unavailable: supabase"))
+    return "الخدمة غير متاحة حالياً. حاول مرة أخرى بعد قليل أو تواصل مع إدارة القسم.";
   if (m.includes("invalid login credentials")) return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
   if (m.includes("email not confirmed")) return "يرجى تأكيد بريدك الإلكتروني أولاً.";
   if (m.includes("already registered") || m.includes("already been registered"))

@@ -376,6 +376,8 @@ const english: Record<string, string> = {
   "تعذر إرسال رابط الاستعادة. حاول مرة أخرى لاحقاً.": "Could not send the reset link. Try again later.",
   "تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.": "Could not reach the server. Check your internet connection and try again.",
   "حدث خطأ في الخادم. حاول مرة أخرى بعد قليل.": "A server error occurred. Please try again shortly.",
+  "الخدمة غير متاحة حالياً. حاول مرة أخرى بعد قليل أو تواصل مع إدارة القسم.":
+    "This service is currently unavailable. Please try again shortly or contact the department.",
   "تعيين كلمة مرور جديدة": "Set a new password",
   "كلمة المرور الجديدة": "New password",
   "حفظ كلمة المرور": "Save password",

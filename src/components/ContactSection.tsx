@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { CheckCircle2, Clock, Mail, MapPin, MessageCircle, Phone, Send, Siren } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
 import { sendContactMessage } from "@/lib/extras";
+import { isSupabaseConfigured } from "@/integrations/supabase/client";
 import { clinicContact } from "@/data/clinic";
 
 const field =
@@ -31,7 +32,11 @@ export function ContactSection() {
       setForm({ name: "", email: "", phone: "", message: "", website: "" });
       toast.success(t("تم إرسال رسالتك. شكراً لتواصلك!"));
     } catch {
-      toast.error(t("تعذر إرسال الرسالة. حاولي مرة أخرى."));
+      toast.error(
+        isSupabaseConfigured
+          ? t("تعذر إرسال الرسالة. حاولي مرة أخرى.")
+          : t("الخدمة غير متاحة حالياً. حاول مرة أخرى بعد قليل أو تواصل مع إدارة القسم."),
+      );
     } finally {
       setSending(false);
     }

@@ -46,20 +46,61 @@ function createSupabaseFetch(supabaseUrl: string, supabaseKey: string): typeof f
 }
 
 
-function createSupabaseClient() {
+function supabaseEnv() {
   // Use import.meta.env for client-side (Vite build-time replacement)
   // Fall back to process.env for SSR (server-side rendering)
-  const SUPABASE_URL = import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'];
-  const SUPABASE_PUBLISHABLE_KEY = import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const url =
+    import.meta.env['VITE_SUPABASE_URL'] ||
+    (typeof process !== 'undefined' ? process.env['SUPABASE_URL'] : undefined);
+  const key =
+    import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ||
+    (typeof process !== 'undefined' ? process.env['SUPABASE_PUBLISHABLE_KEY'] : undefined);
+  return { url, key };
+}
+
+/** False when the deployment has no Supabase env vars yet. Public pages
+ *  must still render; only auth/data features are unavailable. */
+export const isSupabaseConfigured = Boolean(supabaseEnv().url && supabaseEnv().key);
+
+export const SUPABASE_UNAVAILABLE_MESSAGE =
+  'Service unavailable: Supabase is not configured on this deployment yet.';
+
+function unavailableError() {
+  return new Error(SUPABASE_UNAVAILABLE_MESSAGE);
+}
+
+/**
+ * Stand-in client used when Supabase env vars are missing, so importing or
+ * touching `supabase` never throws and crashes the whole page. Every call
+ * resolves with an error result (the shape callers already handle), auth
+ * reports "no session", and query builders stay chainable/awaitable.
+ */
+function createUnavailableClient() {
+  const result = () => ({
+    data: { session: null, user: null, subscription: { unsubscribe() {} } },
+    error: unavailableError(),
+    count: null,
+  });
+  const chain: unknown = new Proxy(function () {}, {
+    get(_target, prop) {
+      if (prop === 'then') {
+        return (resolve: (value: ReturnType<typeof result>) => void) => resolve(result());
+      }
+      return chain;
+    },
+    apply() {
+      return chain;
+    },
+  });
+  console.warn(`[Supabase] ${SUPABASE_UNAVAILABLE_MESSAGE}`);
+  return chain as ReturnType<typeof createClient<Database>>;
+}
+
+function createSupabaseClient() {
+  const { url: SUPABASE_URL, key: SUPABASE_PUBLISHABLE_KEY } = supabaseEnv();
 
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
-    ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Copy .env.example to .env and add your Supabase project values.`;
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+    return createUnavailableClient();
   }
 
   const client = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
