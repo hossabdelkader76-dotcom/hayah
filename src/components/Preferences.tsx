@@ -456,6 +456,15 @@ const english: Record<string, string> = {
   "يرجى اختيار الحالة.": "Please choose your status.",
   "يرجى إدخال أسبوع حمل صحيح بين 1 و 42.":
     "Please enter a valid pregnancy week between 1 and 42.",
+  "إنشاء الحساب": "Create account",
+  "حياة — قسم النساء والتوليد": "HAYAH — Obstetrics & Gynecology",
+  "تسجيل الدخول — حياة": "Sign in — HAYAH",
+  "إنشاء حساب مريضة — حياة": "Create a patient account — HAYAH",
+  "تواصل معنا — حياة": "Contact us — HAYAH",
+  "قسم النساء والتوليد — يسعدنا الرد على استفساراتك في مواعيد العمل":
+    "Obstetrics & Gynecology — happy to answer your questions during working hours",
+  "قيد التحديد — أضف مصدراً من مجلة علمية أو جهة طبية معروفة":
+    "TBD — add a source from a scientific journal or known medical body",
 };
 
 /**
@@ -577,19 +586,30 @@ export function PreferencesBar() {
           <Moon className="size-4" />
         </button>
       </div>
-      <label className="flex h-10 items-center gap-2 rounded-md border bg-background px-2.5 text-sm">
-        <Languages className="size-4 text-muted-foreground" />
-        <span className="sr-only">{t("اللغة")}</span>
-        <select
-          aria-label={t("اللغة")}
-          className="bg-transparent outline-none"
-          value={language}
-          onChange={(event) => setLanguage(event.target.value as Language)}
+      <div
+        className="flex h-10 items-center gap-1 rounded-full border bg-background p-1 text-sm font-semibold"
+        role="group"
+        aria-label={t("اللغة")}
+      >
+        <Languages className="ms-1 size-4 text-muted-foreground" aria-hidden />
+        <button
+          type="button"
+          aria-pressed={language === "ar"}
+          onClick={() => setLanguage("ar")}
+          className={`rounded-full px-3 py-1 transition ${language === "ar" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
         >
-          <option value="ar">العربية</option>
-          <option value="en">English</option>
-        </select>
-      </label>
+          عربي
+        </button>
+        <span aria-hidden className="text-muted-foreground">|</span>
+        <button
+          type="button"
+          aria-pressed={language === "en"}
+          onClick={() => setLanguage("en")}
+          className={`rounded-full px-3 py-1 transition ${language === "en" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+        >
+          EN
+        </button>
+      </div>
     </div>
   );
 }
