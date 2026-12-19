@@ -5,6 +5,7 @@ import {
   validateEmail,
   validatePassword,
   validatePasswordConfirmation,
+  validateStrongPassword,
   validatePhone,
   validateRequired,
 } from "@/lib/validation";
@@ -25,10 +26,21 @@ describe("form validation", () => {
 
   it("enforces the minimum password length when asked", () => {
     expect(validatePassword("")).not.toBeNull();
-    expect(validatePassword("12345", { minLength: 6 })).not.toBeNull();
-    expect(validatePassword("123456", { minLength: 6 })).toBeNull();
+    expect(validatePassword("1234567", { minLength: 8 })).not.toBeNull();
+    expect(validatePassword("12345678", { minLength: 8 })).toBeNull();
     // Sign-in does not re-check length for existing accounts.
     expect(validatePassword("123")).toBeNull();
+  });
+
+  it("requires a strong password for new passwords", () => {
+    expect(validateStrongPassword("")).not.toBeNull();
+    expect(validateStrongPassword("admin12345")).not.toBeNull(); // no upper/symbol
+    expect(validateStrongPassword("Password1")).not.toBeNull(); // no symbol
+    expect(validateStrongPassword("password1!")).not.toBeNull(); // no upper
+    expect(validateStrongPassword("PASSWORD1!")).not.toBeNull(); // no lower
+    expect(validateStrongPassword("Password!")).not.toBeNull(); // no number
+    expect(validateStrongPassword("Pass1!")).not.toBeNull(); // too short
+    expect(validateStrongPassword("Password1!")).toBeNull();
   });
 
   it("checks password confirmation matches", () => {

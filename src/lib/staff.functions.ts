@@ -34,11 +34,14 @@ export type CreateStaffResult = {
 };
 
 function temporaryPassword(): string {
-  // Readable one-time password, e.g. "Hayah-4821-Km" — changed on first login.
-  const digits = Math.floor(1000 + Math.random() * 9000);
-  const letters = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz";
-  const pick = () => letters[Math.floor(Math.random() * letters.length)];
-  return `Hayah-${digits}-${pick()}${pick()}`;
+  // Readable one-time password, e.g. "Hayah-4821-Km!" — meets the strong
+  // policy (8+ chars, upper, lower, number, symbol); changed on first login.
+  const pick = (chars: string) =>
+    chars[crypto.getRandomValues(new Uint32Array(1))[0]! % chars.length];
+  const digits = Array.from({ length: 4 }, () => pick("0123456789")).join("");
+  const upper = pick("ABCDEFGHJKMNPQRSTUVWXYZ");
+  const lower = pick("abcdefghjkmnpqrstuvwxyz");
+  return `Hayah-${digits}-${upper}${lower}!`;
 }
 
 export const createStaffAccount = createServerFn({ method: "POST" })

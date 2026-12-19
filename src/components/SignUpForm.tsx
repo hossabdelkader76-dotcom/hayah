@@ -5,6 +5,7 @@ import { usePreferences } from "@/components/Preferences";
 import {
   FieldError,
   PasswordField,
+  PasswordStrength,
   focusFirstInvalid,
   inputClassName,
 } from "@/components/form-fields";
@@ -12,7 +13,7 @@ import { authErrorKey } from "@/lib/auth";
 import {
   PASSWORD_MIN_LENGTH,
   validateEmail,
-  validatePassword,
+  validateStrongPassword,
   validatePasswordConfirmation,
   validatePhone,
   validateRequired,
@@ -37,6 +38,7 @@ export function SignUpForm() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState("");
   const [created, setCreated] = useState<{ signedIn: boolean } | null>(null);
+  const [passwordValue, setPasswordValue] = useState("");
 
   function clearFieldError(field: keyof FieldErrors) {
     setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
@@ -56,7 +58,7 @@ export function SignUpForm() {
       fullName: validateRequired(fullName) ?? undefined,
       email: validateEmail(email) ?? undefined,
       phone: validatePhone(phone) ?? undefined,
-      password: validatePassword(password, { minLength: PASSWORD_MIN_LENGTH }) ?? undefined,
+      password: validateStrongPassword(password) ?? undefined,
       confirmPassword: validatePasswordConfirmation(password, confirmPassword) ?? undefined,
     };
     setFieldErrors(errors);
@@ -168,7 +170,7 @@ export function SignUpForm() {
               error={fieldErrors.password}
               errorId="sign-up-password-error"
               aria-describedby={fieldErrors.password ? undefined : "sign-up-password-hint"}
-              onChange={() => clearFieldError("password")}
+              onChange={(e) => { setPasswordValue(e.target.value); clearFieldError("password"); }}
             />
             {fieldErrors.password ? (
               <FieldError id="sign-up-password-error" message={fieldErrors.password} />
@@ -177,9 +179,10 @@ export function SignUpForm() {
                 id="sign-up-password-hint"
                 className="block text-xs font-normal text-muted-foreground"
               >
-                {t("6 أحرف على الأقل.")}
+                {t("8 أحرف على الأقل مع حرف كبير وحرف صغير ورقم ورمز.")}
               </span>
             )}
+            <PasswordStrength value={passwordValue} />
           </label>
           <label className="space-y-1.5 text-sm font-medium">
             {t("تأكيد كلمة المرور")}

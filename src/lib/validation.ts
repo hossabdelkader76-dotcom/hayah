@@ -5,7 +5,7 @@
  * render in the browser language inside our Arabic-first UI.
  */
 
-export const PASSWORD_MIN_LENGTH = 6;
+export const PASSWORD_MIN_LENGTH = 8;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -25,7 +25,7 @@ export function validatePassword(
   { minLength = 0 }: { minLength?: number } = {},
 ): string | null {
   if (!value) return "يرجى إدخال كلمة المرور.";
-  if (value.length < minLength) return "كلمة المرور قصيرة. استخدم 6 أحرف على الأقل.";
+  if (value.length < minLength) return "كلمة المرور قصيرة. استخدم 8 أحرف على الأقل.";
   return null;
 }
 
@@ -45,4 +45,35 @@ export function validatePhone(value: string): string | null {
   const digits = phone.replace(/[\s()-]/g, "");
   if (!/^\+?\d{7,15}$/.test(digits)) return "رقم الهاتف غير صالح.";
   return null;
+}
+
+export type PasswordChecks = {
+  length: boolean;
+  uppercase: boolean;
+  lowercase: boolean;
+  number: boolean;
+  symbol: boolean;
+};
+
+/** Individual strong-password requirements, for the live checklist/meter. */
+export function passwordChecks(value: string): PasswordChecks {
+  return {
+    length: value.length >= PASSWORD_MIN_LENGTH,
+    uppercase: /[A-Z]/.test(value),
+    lowercase: /[a-z]/.test(value),
+    number: /\d/.test(value),
+    symbol: /[^A-Za-z0-9]/.test(value),
+  };
+}
+
+/**
+ * Strong password for NEW passwords (sign-up and reset only; sign-in
+ * never re-checks, so existing accounts keep working).
+ * Policy: 8+ chars with uppercase, lowercase, number, and symbol.
+ */
+export function validateStrongPassword(value: string): string | null {
+  if (!value) return "يرجى إدخال كلمة المرور.";
+  const checks = passwordChecks(value);
+  if (Object.values(checks).every(Boolean)) return null;
+  return "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل تتضمن حرفاً كبيراً وحرفاً صغيراً ورقماً ورمزاً (مثل ! أو #).";
 }

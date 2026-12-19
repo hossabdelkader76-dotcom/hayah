@@ -1,6 +1,7 @@
 import { useState, type InputHTMLAttributes } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
+import { passwordChecks } from "@/lib/validation";
 
 export const inputClassName =
   "w-full rounded-lg border bg-background px-3 py-2.5 font-normal aria-[invalid=true]:border-destructive";
@@ -44,6 +45,43 @@ export function PasswordField({ error, errorId, className, ...props }: PasswordF
       >
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
+    </span>
+  );
+}
+
+/** Live strong-password checklist + meter for new-password fields. */
+export function PasswordStrength({ value }: { value: string }) {
+  const { t } = usePreferences();
+  if (!value) return null;
+  const checks = passwordChecks(value);
+  const items: Array<[boolean, string]> = [
+    [checks.length, "8 أحرف على الأقل"],
+    [checks.uppercase, "حرف كبير (A-Z)"],
+    [checks.lowercase, "حرف صغير (a-z)"],
+    [checks.number, "رقم"],
+    [checks.symbol, "رمز مثل ! أو #"],
+  ];
+  const met = items.filter(([ok]) => ok).length;
+  return (
+    <span className="block space-y-1.5 pt-1">
+      <span className="flex gap-1" aria-hidden="true">
+        {items.map(([ok], i) => (
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-full ${ok ? "bg-primary" : "bg-muted"}`}
+          />
+        ))}
+      </span>
+      <span className="block text-xs font-normal text-muted-foreground">
+        {met === items.length ? t("كلمة مرور قوية.") : t("كلمة المرور ضعيفة بعد.")}
+      </span>
+      <ul className="space-y-0.5 text-xs font-normal">
+        {items.map(([ok, label]) => (
+          <li key={label} className={ok ? "text-primary" : "text-muted-foreground"}>
+            {ok ? "✓" : "○"} {t(label)}
+          </li>
+        ))}
+      </ul>
     </span>
   );
 }

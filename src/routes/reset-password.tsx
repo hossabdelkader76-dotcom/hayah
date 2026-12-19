@@ -3,11 +3,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PreferencesBar, usePreferences } from "@/components/Preferences";
 import { Brand } from "@/components/Brand";
-import { FieldError, PasswordField, focusFirstInvalid } from "@/components/form-fields";
+import { FieldError, PasswordField, PasswordStrength, focusFirstInvalid } from "@/components/form-fields";
 import { authErrorKey } from "@/lib/auth";
 import {
   PASSWORD_MIN_LENGTH,
-  validatePassword,
+  validateStrongPassword,
   validatePasswordConfirmation,
 } from "@/lib/validation";
 
@@ -29,6 +29,7 @@ function ResetPasswordPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [passwordValue, setPasswordValue] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -59,7 +60,7 @@ function ResetPasswordPage() {
     const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
     const errors: FieldErrors = {
-      password: validatePassword(password, { minLength: PASSWORD_MIN_LENGTH }) ?? undefined,
+      password: validateStrongPassword(password) ?? undefined,
       confirmPassword: validatePasswordConfirmation(password, confirmPassword) ?? undefined,
     };
     setFieldErrors(errors);
@@ -141,7 +142,7 @@ function ResetPasswordPage() {
                   error={fieldErrors.password}
                   errorId="reset-password-error"
                   aria-describedby={fieldErrors.password ? undefined : "reset-password-hint"}
-                  onChange={() => setFieldErrors((prev) => ({ ...prev, password: undefined }))}
+                  onChange={(e) => { setPasswordValue(e.target.value); setFieldErrors((prev) => ({ ...prev, password: undefined })); }}
                 />
                 {fieldErrors.password ? (
                   <FieldError id="reset-password-error" message={fieldErrors.password} />
@@ -150,9 +151,10 @@ function ResetPasswordPage() {
                     id="reset-password-hint"
                     className="block text-xs font-normal text-muted-foreground"
                   >
-                    {t("6 أحرف على الأقل.")}
+                    {t("8 أحرف على الأقل مع حرف كبير وحرف صغير ورقم ورمز.")}
                   </span>
                 )}
+                <PasswordStrength value={passwordValue} />
               </label>
               <label className="block space-y-1.5 text-sm font-medium">
                 {t("تأكيد كلمة المرور")}
