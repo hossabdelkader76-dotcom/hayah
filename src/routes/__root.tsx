@@ -132,6 +132,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // The app has its own Arabic/English switcher. Stop Chrome's
+      // auto-translate from re-translating the page (it mangles proper
+      // names, e.g. دعاء إبراهيم -> "Ibrahim's Prayer").
+      { name: "google", content: "notranslate" },
       { title: "حياة — رعاية متكاملة لصحة المرأة" },
       {
         name: "description",
@@ -169,8 +173,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  // Arabic is the default language; PreferencesProvider updates lang/dir
+  // when the user switches. Declaring "en" here made Chrome treat the
+  // Arabic UI as foreign text and auto-translate it.
   return (
-    <html lang="en" dir="ltr">
+    <html lang="ar" dir="rtl" translate="no">
       <head>
         <HeadContent />
       </head>

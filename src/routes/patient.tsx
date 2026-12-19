@@ -52,11 +52,11 @@ function PatientPage() {
 
   return (
     <Shell
-      title={p ? `${t("أهلاً")}، ${t(p.name)}` : "واجهة المريضة"}
+      title={p ? `${t("أهلاً")}، ${p.name}` : "واجهة المريضة"}
       subtitle={
         p
           ? nextVisitLabel
-            ? `${t("موعدك القادم")}: ${nextVisitLabel}${doc ? ` ${t("مع")} ${t(doc.name)}` : ""}`
+            ? `${t("موعدك القادم")}: ${nextVisitLabel}${doc ? ` ${t("مع")} ${doc.name}` : ""}`
             : t("لا يوجد موعد قادم")
           : "ملفي، مواعيدي، والفواتير"
       }
@@ -91,7 +91,7 @@ function PatientPage() {
             >
               {data.patients.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {t(x.name)}
+                  {x.name}
                 </option>
               ))}
             </select>
@@ -125,7 +125,7 @@ function PatientPage() {
                 rows={myAppointments.map((a) => [
                   appointmentDate(a.startsAt),
                   appointmentTime(a.startsAt),
-                  a.doctorName ? t(a.doctorName) : t("لا يوجد طبيب معيّن بعد"),
+                  a.doctorName ? a.doctorName : t("لا يوجد طبيب معيّن بعد"),
                   t(a.type),
                 ])}
               />
@@ -140,7 +140,7 @@ function PatientPage() {
             </Panel>
           )}
           {doc && (
-            <Panel title={`${t("مواعيد")} ${t(doc.name)}`}>
+            <Panel title={`${t("مواعيد")} ${doc.name}`}>
               {doc.schedule.length === 0 ? (
                 <DataEmpty message="لا توجد مواعيد بعد." />
               ) : (

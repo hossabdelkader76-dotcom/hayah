@@ -9,7 +9,7 @@ export function PatientCard({ p }: { p: PatientView }) {
   const { language, t } = usePreferences();
   const missing = t("غير مسجل");
   return (
-    <Panel title={`${t("ملف المريضة")}: ${t(p.name)}`}>
+    <Panel title={`${t("ملف المريضة")}: ${p.name}`}>
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <Info k="السن" v={p.age != null ? `${p.age} ${t("سنة")}` : missing} />
         <Info k="فصيلة الدم" v={p.bloodType ?? missing} />
@@ -19,10 +19,10 @@ export function PatientCard({ p }: { p: PatientView }) {
           k="أسبوع الحمل"
           v={p.pregnancyWeek ? `${t("الأسبوع")} ${p.pregnancyWeek}` : missing}
         />
-        <Info k="الطبيب المعالج" v={p.doctorName ? t(p.doctorName) : t("لا يوجد طبيب معيّن بعد")} />
+        <Info k="الطبيب المعالج" v={p.doctorName ? p.doctorName : t("لا يوجد طبيب معيّن بعد")} />
         <Info k="الغرفة" v={p.room ?? missing} />
-        <Info k="الحساسية" v={t(p.allergies || "لا يوجد")} />
-        <Info k="التاريخ المرضي" v={p.history ? t(p.history) : missing} />
+        <Info k="الحساسية" v={(p.allergies || "لا يوجد")} />
+        <Info k="التاريخ المرضي" v={p.history ? p.history : missing} />
         <Info k="آخر زيارة" v={p.lastVisit ?? missing} />
         <Info k="الزيارة القادمة" v={p.nextVisit ?? missing} />
       </div>

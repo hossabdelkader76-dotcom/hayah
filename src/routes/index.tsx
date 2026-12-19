@@ -211,7 +211,7 @@ function Index() {
               </Link>
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
-              {t("فريق القسم")}: {doctors.map((d) => t(d.name)).join(" · ")}
+              {t("فريق القسم")}: {doctors.map((d) => d.name).join(" · ")}
             </p>
           </div>
 

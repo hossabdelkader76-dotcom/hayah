@@ -262,7 +262,7 @@ export function BookingSection({
     setBooking(false);
     toast.success(t("تم تأكيد حجزك."));
     setBookedSummary(
-      `${t(type)} — ${t(doctor.name)} — ${t(activeDay.weekday)} ${activeDay.date} — ${selectedSlot.time}`,
+      `${t(type)} — ${doctor.name} — ${t(activeDay.weekday)} ${activeDay.date} — ${selectedSlot.time}`,
     );
     setSelectedSlot(null);
     void busyQuery.refetch();
@@ -489,7 +489,7 @@ export function BookingSection({
                     onClick={() => chooseDoctor(d.id)}
                     className={choiceClass(doctorId === d.id)}
                   >
-                    <span className="font-semibold">{t(d.name)}</span>
+                    <span className="font-semibold">{d.name}</span>
                     <span className="block text-sm text-muted-foreground">{t(d.specialty)}</span>
                     <span className="mt-1 block text-sm text-muted-foreground">
                       {d.schedule.length === 0
@@ -590,7 +590,7 @@ export function BookingSection({
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{t("الطبيب")}</dt>
-                  <dd className="font-medium">{t(doctor.name)}</dd>
+                  <dd className="font-medium">{doctor.name}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{t("التاريخ")}</dt>

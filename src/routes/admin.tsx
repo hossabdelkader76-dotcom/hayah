@@ -187,7 +187,7 @@ function Admin() {
     [data, t],
   );
   const casesData = useMemo(
-    () => (data ? data.doctors.map((d) => ({ name: t(d.name), cases: d.cases })) : []),
+    () => (data ? data.doctors.map((d) => ({ name: d.name, cases: d.cases })) : []),
     [data, t],
   );
   const statusData = useMemo(() => {
@@ -201,7 +201,7 @@ function Admin() {
     const q = search.trim().toLowerCase();
     if (!q) return data.patients;
     return data.patients.filter((p) =>
-      `${p.name} ${p.doctorName ?? ""} ${t(p.name)} ${p.doctorName ? t(p.doctorName) : ""}`.toLowerCase().includes(q),
+      `${p.name} ${p.doctorName ?? ""}`.toLowerCase().includes(q),
     );
   }, [data, search, t]);
 
@@ -294,7 +294,7 @@ function Admin() {
                 "الهاتف",
               ]}
               rows={data.doctors.map((d) => [
-                <b key="n">{t(d.name)}</b>,
+                <b key="n">{d.name}</b>,
                 t(d.specialty),
                 `${d.years} ${t("سنة")}`,
                 d.cases,
@@ -326,7 +326,7 @@ function Admin() {
             <Panel title="التمريض">
               <Table
                 head={["الاسم", "الوردية", "القسم"]}
-                rows={data.nurses.map((n) => [t(n.name), t(n.shift), t(n.ward)])}
+                rows={data.nurses.map((n) => [n.name, t(n.shift), t(n.ward)])}
               />
             </Panel>
           </div>
@@ -419,10 +419,10 @@ function Admin() {
               <Table
                 head={["الاسم", "السن", "الحالة", "الطبيب", "الغرفة", "الفاتورة", "المتبقي"]}
                 rows={filteredPatients.map((p) => [
-                  <b key="n">{t(p.name)}</b>,
+                  <b key="n">{p.name}</b>,
                   p.age ?? t("غير مسجل"),
                   <Pill key="s">{p.status}</Pill>,
-                  p.doctorName ? t(p.doctorName) : t("لا يوجد طبيب معيّن بعد"),
+                  p.doctorName ? p.doctorName : t("لا يوجد طبيب معيّن بعد"),
                   p.room ?? t("غير مسجل"),
                   egp(billTotal(p.bills), language),
                   egp(billDue(p.bills), language),

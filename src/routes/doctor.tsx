@@ -47,13 +47,13 @@ function DoctorPage() {
       : (data?.patients ?? [])
     : [];
   const selected = mine.find((p) => p.id === pid) ?? mine[0];
-  const shown = mine.filter((p) => t(p.name).toLowerCase().includes(q.trim().toLowerCase()) || p.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = mine.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()));
   const upcoming = (data?.appointments ?? []).filter((a) => a.doctorId === doc?.id && new Date(a.startsAt).getTime() >= Date.now()).length;
   const appointments = doc ? (data?.appointments.filter((a) => a.doctorId === doc.id) ?? []) : [];
 
   return (
     <Shell
-      title={doc ? t(doc.name) : "واجهة الدكتور"}
+      title={doc ? doc.name : "واجهة الدكتور"}
       subtitle={doc ? t(doc.specialty) : "مواعيد الطبيب وحالاته"}
     >
       {query.isPending ? (
@@ -74,7 +74,7 @@ function DoctorPage() {
           >
             {data.doctors.map((d) => (
               <option key={d.id} value={d.id}>
-                {t(d.name)}
+                {d.name}
               </option>
             ))}
           </select>
@@ -109,7 +109,7 @@ function DoctorPage() {
                   rows={appointments.map((a) => [
                     appointmentDate(a.startsAt),
                     appointmentTime(a.startsAt),
-                    t(a.patientName),
+                    a.patientName,
                     t(a.type),
                   ])}
                 />
@@ -136,7 +136,7 @@ function DoctorPage() {
                       onClick={() => setPid(p.id)}
                       className={`rounded-full border px-4 py-1.5 text-sm ${selected?.id === p.id ? "bg-primary text-primary-foreground" : "bg-card"}`}
                     >
-                      {t(p.name)}
+                      {p.name}
                     </button>
                   ))}
                   {shown.length === 0 && <span className="text-sm text-muted-foreground">{t("لا توجد نتائج مطابقة.")}</span>}

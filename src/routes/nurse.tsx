@@ -90,14 +90,14 @@ function NursePage() {
                       <li key={task.id} className="flex items-center gap-3 rounded-xl bg-muted p-3">
                         <input
                           type="checkbox"
-                          aria-label={t(task.task)}
+                          aria-label={task.task}
                           checked={done}
                           onChange={() => void toggleTask(task.id, !done)}
                           className="size-4 accent-primary"
                         />
                         <span className="w-14 font-mono text-sm">{appointmentTime(task.dueAt)}</span>
                         <span className={done ? "line-through text-muted-foreground" : ""}>
-                          {t(task.task)} — {t(task.patientName)}
+                          {task.task} — {task.patientName}
                         </span>
                       </li>
                     );
@@ -117,7 +117,7 @@ function NursePage() {
                     <div key={p.id} className="rounded-2xl border bg-background p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="font-bold">{t(p.name)}</div>
+                          <div className="font-bold">{p.name}</div>
                           <div className="text-xs text-muted-foreground">{t("الغرفة")}: {p.room ?? missing}</div>
                         </div>
                         <Pill>{p.status}</Pill>
@@ -128,7 +128,7 @@ function NursePage() {
                         <Vital icon={Thermometer} k="الحرارة" v={p.vitals.temp != null ? `${p.vitals.temp}°` : missing} flag={p.vitals.temp != null && p.vitals.temp >= 38} />
                         <Vital icon={Scale} k="الوزن" v={p.vitals.weight != null ? `${p.vitals.weight} ${t("كجم")}` : missing} flag={false} />
                       </div>
-                      <p className="mt-3 text-xs text-muted-foreground">{t("الحساسية")}: {t(p.allergies || "لا يوجد")}</p>
+                      <p className="mt-3 text-xs text-muted-foreground">{t("الحساسية")}: {(p.allergies || "لا يوجد")}</p>
                     </div>
                   );
                 })}
@@ -138,7 +138,7 @@ function NursePage() {
           <Panel title="فريق التمريض">
             <Table
               head={["الاسم", "الوردية", "القسم"]}
-              rows={data.nurses.map((n) => [t(n.name), t(n.shift), t(n.ward)])}
+              rows={data.nurses.map((n) => [n.name, t(n.shift), t(n.ward)])}
             />
           </Panel>
         </>
