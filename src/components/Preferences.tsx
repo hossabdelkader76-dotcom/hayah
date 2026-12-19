@@ -507,10 +507,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const savedLanguage = localStorage.getItem("clinic-language");
-      const savedTheme = localStorage.getItem("clinic-theme");
+      const savedTheme = localStorage.getItem("clinic-theme-v2");
       if (savedLanguage === "ar" || savedLanguage === "en") setLanguage(savedLanguage);
       if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
       localStorage.removeItem("clinic-palette"); // old blue/pink palette choice, retired
+      localStorage.removeItem("clinic-theme"); // old theme key: reset everyone to light white/pink once
     } finally {
       setReady(true);
     }
@@ -522,7 +523,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.documentElement.classList.toggle("dark", theme === "dark");
     localStorage.setItem("clinic-language", language);
-    localStorage.setItem("clinic-theme", theme);
+    localStorage.setItem("clinic-theme-v2", theme);
   }, [language, theme, ready]);
 
   // Keep the tab title in the selected language, including after client-side

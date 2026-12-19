@@ -200,7 +200,7 @@ export function SignUpForm() {
             {t("الخدمة غير متاحة حالياً. حاول مرة أخرى بعد قليل أو تواصل مع إدارة القسم.")}
           </p>
         )}
-        {error && (
+        {error && isSupabaseConfigured && (
           <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
