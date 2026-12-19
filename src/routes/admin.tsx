@@ -9,7 +9,8 @@ import { requireRole, useAuth } from "@/lib/auth";
 import { Shell, Panel, Stat, Table, Pill } from "@/components/Shell";
 import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { egp } from "@/data/clinic";
-import { billDue, billTotal, fetchAdminData } from "@/lib/clinic-data";
+import { appointmentDate, appointmentTime, billDue, billTotal, fetchAdminData } from "@/lib/clinic-data";
+import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
 import { usePreferences } from "@/components/Preferences";
 import { displayName } from "@/lib/display-name";
 import { ScheduleManager } from "@/components/ScheduleManager";
@@ -370,6 +371,24 @@ function Admin() {
                 d.phone ?? t("غير مسجل"),
               ])}
             />
+          </Panel>
+          <Panel title="المواعيد">
+            {data.appointments.length === 0 ? (
+              <DataEmpty message="لا توجد مواعيد بعد." />
+            ) : (
+              <Table
+                head={["التاريخ", "الوقت", "المريضة", "الطبيب", "النوع", "الحالة", ""]}
+                rows={data.appointments.map((a) => [
+                  appointmentDate(a.startsAt),
+                  appointmentTime(a.startsAt),
+                  displayName(a.patientName, a.patientNameEn, language),
+                  a.doctorName ? displayName(a.doctorName, a.doctorNameEn, language) : "-",
+                  t(a.type),
+                  <AppointmentStatus key="s" appointment={a} />,
+                  <CancelAppointmentButton key="c" appointment={a} by="admin" />,
+                ])}
+              />
+            )}
           </Panel>
           <ScheduleAdminPanel doctors={data.doctors} />
           <div className="grid gap-6 md:grid-cols-2">

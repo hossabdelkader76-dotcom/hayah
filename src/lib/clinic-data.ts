@@ -79,6 +79,9 @@ export type AppointmentView = {
   doctorNameEn: string | null;
   startsAt: string;
   type: string;
+  status: string;
+  cancelReason: string | null;
+  cancelledBy: string | null;
 };
 
 export type NurseTaskView = {
@@ -166,6 +169,9 @@ export function mapAppointment(
     doctorNameEn: doctors.find((d) => d.id === row.doctor_id)?.name_en ?? null,
     startsAt: row.starts_at,
     type: row.type,
+    status: row.status ?? "scheduled",
+    cancelReason: row.cancel_reason ?? null,
+    cancelledBy: row.cancelled_by ?? null,
   };
 }
 
@@ -198,19 +204,22 @@ export type AdminData = {
   nurses: NurseView[];
   services: ServiceView[];
   patients: PatientView[];
+  appointments: AppointmentView[];
   revenue: number;
   due: number;
 };
 
 export async function fetchAdminData(): Promise<AdminData> {
-  const [doctors, schedules, nurses, services, patients, bills] = await Promise.all([
-    selectAll("doctors", "created_at"),
-    selectAll("doctor_schedules", "start_time"),
-    selectAll("nurses", "created_at"),
-    selectAll("services", "price"),
-    selectAll("patients", "created_at"),
-    selectAll("bills", "created_at"),
-  ]);
+  const [doctors, schedules, nurses, services, patients, bills, appointments] =
+    await Promise.all([
+      selectAll("doctors", "created_at"),
+      selectAll("doctor_schedules", "start_time"),
+      selectAll("nurses", "created_at"),
+      selectAll("services", "price"),
+      selectAll("patients", "created_at"),
+      selectAll("bills", "created_at"),
+      selectAll("appointments", "starts_at"),
+    ]);
   const patientViews = patients.map((p) => mapPatient(p, bills, doctors));
   const allBills = patientViews.flatMap((p) => p.bills);
   return {
@@ -218,6 +227,7 @@ export async function fetchAdminData(): Promise<AdminData> {
     nurses: nurses.map((n) => ({ id: n.id, name: n.name, nameEn: n.name_en ?? null, shift: n.shift, ward: n.ward })),
     services: services.map((s) => ({ id: s.id, name: s.name, price: Number(s.price) || 0 })),
     patients: patientViews,
+    appointments: appointments.map((a) => mapAppointment(a, patients, doctors)),
     revenue: billTotal(allBills),
     due: billDue(allBills),
   };

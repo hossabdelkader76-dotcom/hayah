@@ -16,29 +16,41 @@ export type Database = {
     Tables: {
       appointments: {
         Row: {
+          cancel_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
           created_at: string
           doctor_id: string | null
           id: string
           patient_id: string
           starts_at: string
+          status: string
           type: string
         }
         ComputedFields: never
         Insert: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           doctor_id?: string | null
           id?: string
           patient_id: string
           starts_at: string
+          status?: string
           type?: string
         }
         Update: {
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
           created_at?: string
           doctor_id?: string | null
           id?: string
           patient_id?: string
           starts_at?: string
           type?: string
+          status?: string
         }
         Relationships: [
           {

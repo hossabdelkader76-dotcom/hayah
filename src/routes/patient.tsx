@@ -8,6 +8,7 @@ import { PatientCard } from "@/components/PatientCard";
 import { PatientSummary } from "@/components/PatientSummary";
 import { ScansPanel } from "@/components/ScansPanel";
 import { BookingSection } from "@/components/BookingSection";
+import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { egp } from "@/data/clinic";
 import { appointmentDate, appointmentTime, fetchPatientData } from "@/lib/clinic-data";
@@ -47,7 +48,7 @@ function PatientPage() {
   const p = data?.patients.find((x) => x.id === pid) ?? data?.patients[0];
   const doc = data?.doctors.find((d) => d.id === p?.doctorId);
   const myAppointments = p ? (data?.appointments.filter((a) => a.patientId === p.id) ?? []) : [];
-  const nextAppointment = myAppointments.find((a) => new Date(a.startsAt).getTime() >= Date.now());
+  const nextAppointment = myAppointments.find((a) => a.status !== "cancelled" && new Date(a.startsAt).getTime() >= Date.now());
   const nextVisitLabel =
     p?.nextVisit ?? (nextAppointment ? appointmentDate(nextAppointment.startsAt) : null);
   const suggested = p ? articleForCondition(p.status ?? "") : undefined;
@@ -104,7 +105,7 @@ function PatientPage() {
             <ScansPanel patientId={p.id} canDelete={isAdmin} />
           </div>
           {!isAdmin && (
-            <div data-tour="booking">
+            <div data-tour="booking" id="booking">
             <BookingSection
               userId={session!.user.id}
               accountName={
@@ -123,12 +124,20 @@ function PatientPage() {
               <DataEmpty message="لا توجد مواعيد بعد." />
             ) : (
               <Table
-                head={["التاريخ", "الوقت", "الطبيب", "النوع"]}
+                head={["التاريخ", "الوقت", "الطبيب", "النوع", "الحالة", ""]}
                 rows={myAppointments.map((a) => [
                   appointmentDate(a.startsAt),
                   appointmentTime(a.startsAt),
                   a.doctorName ? displayName(a.doctorName, a.doctorNameEn, language) : t("لا يوجد طبيب معيّن بعد"),
                   t(a.type),
+                  <AppointmentStatus key="s" appointment={a} />,
+                  a.status === "cancelled" ? (
+                    <a key="b" href="#booking" className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                      {t("احجزي من جديد")}
+                    </a>
+                  ) : isAdmin ? null : (
+                    <CancelAppointmentButton key="c" appointment={a} by="patient" />
+                  ),
                 ])}
               />
             )}

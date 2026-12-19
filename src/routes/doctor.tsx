@@ -8,6 +8,7 @@ import { PatientCard } from "@/components/PatientCard";
 import { PatientSummary } from "@/components/PatientSummary";
 import { ScansPanel } from "@/components/ScansPanel";
 import { ScheduleManager } from "@/components/ScheduleManager";
+import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
 import { appointmentDate, appointmentTime, fetchDoctorData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
 import { displayName } from "@/lib/display-name";
@@ -51,7 +52,7 @@ function DoctorPage() {
     : [];
   const selected = mine.find((p) => p.id === pid) ?? mine[0];
   const shown = mine.filter((p) => `${p.name} ${p.nameEn ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
-  const upcoming = (data?.appointments ?? []).filter((a) => a.doctorId === doc?.id && new Date(a.startsAt).getTime() >= Date.now()).length;
+  const upcoming = (data?.appointments ?? []).filter((a) => a.doctorId === doc?.id && a.status !== "cancelled" && new Date(a.startsAt).getTime() >= Date.now()).length;
   const appointments = doc ? (data?.appointments.filter((a) => a.doctorId === doc.id) ?? []) : [];
 
   return (
@@ -98,12 +99,14 @@ function DoctorPage() {
                 <DataEmpty message="لا توجد مواعيد بعد." />
               ) : (
                 <Table
-                  head={["التاريخ", "الوقت", "المريضة", "النوع"]}
+                  head={["التاريخ", "الوقت", "المريضة", "النوع", "الحالة", ""]}
                   rows={appointments.map((a) => [
                     appointmentDate(a.startsAt),
                     appointmentTime(a.startsAt),
                     displayName(a.patientName, a.patientNameEn, language),
                     t(a.type),
+                    <AppointmentStatus key="s" appointment={a} />,
+                    <CancelAppointmentButton key="c" appointment={a} by={isAdmin ? "admin" : "doctor"} />,
                   ])}
                 />
               )}
