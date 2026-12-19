@@ -29,7 +29,9 @@ Supabase (Postgres + Auth + Row Level Security + Storage).
    `drizzle/migrations/0000_obgyn_department.sql`, then
    `drizzle/migrations/0001_hayah_extras.sql`, then
    `drizzle/migrations/0002_booking_and_grants.sql` (booking RPC/policies —
-   without it, choosing a doctor in booking fails to load time slots).
+   without it, choosing a doctor in booking fails to load time slots), then
+   `drizzle/migrations/0003_doctor_isolation.sql` (doctor-scoped RLS: a
+   doctor only sees his own patients/appointments/bills/files).
 3. Optional test accounts (3 per role, not shown in the UI):
    run `docs/TEST_ACCOUNTS.sql`. Delete before real launch.
 4. `cp .env.example .env` and fill in your Supabase values.

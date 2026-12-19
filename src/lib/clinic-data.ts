@@ -218,16 +218,80 @@ export type DoctorData = {
   appointments: AppointmentView[];
 };
 
-export async function fetchDoctorData(): Promise<DoctorData> {
-  const [doctors, schedules, patients, bills, appointments] = await Promise.all([
-    selectAll("doctors", "created_at"),
-    selectAll("doctor_schedules", "start_time"),
-    selectAll("patients", "created_at"),
-    selectAll("bills", "created_at"),
-    selectAll("appointments", "starts_at"),
+/**
+ * Doctor page data, scoped to the signed-in doctor (defense in depth on
+ * top of the 0003 RLS policies): only his own doctor row/schedule, his own
+ * appointments, his own patients (assigned to him or booked with him) and
+ * those patients' bills. An admin session keeps the full view + selector.
+ */
+export async function fetchDoctorData(userId: string, isAdmin: boolean): Promise<DoctorData> {
+  if (isAdmin) {
+    const [doctors, schedules, patients, bills, appointments] = await Promise.all([
+      selectAll("doctors", "created_at"),
+      selectAll("doctor_schedules", "start_time"),
+      selectAll("patients", "created_at"),
+      selectAll("bills", "created_at"),
+      selectAll("appointments", "starts_at"),
+    ]);
+    return {
+      doctors: doctors.map((d) => mapDoctor(d, schedules)),
+      patients: patients.map((p) => mapPatient(p, bills, doctors)),
+      appointments: appointments.map((a) => mapAppointment(a, patients, doctors)),
+    };
+  }
+
+  const { data: ownRows, error: ownError } = await supabase
+    .from("doctors")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at");
+  if (ownError) throw new Error(`doctors: ${ownError.message}`);
+  const doctors = ownRows ?? [];
+  const ownId = doctors[0]?.id;
+  if (!ownId) return { doctors: [], patients: [], appointments: [] };
+
+  const [schedulesResult, appointmentsResult, assignedResult] = await Promise.all([
+    supabase.from("doctor_schedules").select("*").eq("doctor_id", ownId).order("start_time"),
+    supabase.from("appointments").select("*").eq("doctor_id", ownId).order("starts_at"),
+    supabase.from("patients").select("*").eq("doctor_id", ownId).order("created_at"),
   ]);
+  if (schedulesResult.error) throw new Error(`doctor_schedules: ${schedulesResult.error.message}`);
+  if (appointmentsResult.error)
+    throw new Error(`appointments: ${appointmentsResult.error.message}`);
+  if (assignedResult.error) throw new Error(`patients: ${assignedResult.error.message}`);
+
+  const appointments = appointmentsResult.data ?? [];
+  const patientById = new Map((assignedResult.data ?? []).map((p) => [p.id, p]));
+  const bookedIds = [...new Set(appointments.map((a) => a.patient_id))].filter(
+    (id) => !patientById.has(id),
+  );
+  if (bookedIds.length > 0) {
+    const { data, error } = await supabase
+      .from("patients")
+      .select("*")
+      .in("id", bookedIds)
+      .order("created_at");
+    if (error) throw new Error(`patients: ${error.message}`);
+    for (const p of data ?? []) patientById.set(p.id, p);
+  }
+  const patients = [...patientById.values()];
+
+  let bills: BillRow[] = [];
+  if (patients.length > 0) {
+    const { data, error } = await supabase
+      .from("bills")
+      .select("*")
+      .in(
+        "patient_id",
+        patients.map((p) => p.id),
+      )
+      .order("created_at");
+    if (error) throw new Error(`bills: ${error.message}`);
+    bills = data ?? [];
+  }
+
   return {
-    doctors: doctors.map((d) => mapDoctor(d, schedules)),
+    doctors: doctors.map((d) => mapDoctor(d, schedulesResult.data ?? [])),
     patients: patients.map((p) => mapPatient(p, bills, doctors)),
     appointments: appointments.map((a) => mapAppointment(a, patients, doctors)),
   };

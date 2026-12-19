@@ -31,14 +31,21 @@ function DoctorPage() {
   const [docId, setDocId] = useState<string | null>(null);
   const [pid, setPid] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const isAdmin = role === "admin";
   const query = useQuery({
-    queryKey: ["clinic", "doctor"],
-    queryFn: fetchDoctorData,
+    queryKey: ["clinic", "doctor", session?.user.id, isAdmin],
+    queryFn: () => fetchDoctorData(session!.user.id, isAdmin),
     enabled: !!session && (role === "doctor" || role === "admin"),
   });
   const data = query.data;
   const doc = data?.doctors.find((d) => d.id === docId) ?? data?.doctors[0];
-  const mine = doc ? (data?.patients.filter((p) => p.doctorId === doc.id) ?? []) : [];
+  // A doctor's data is already scoped to his own patients by the query;
+  // only the admin selector needs client-side filtering.
+  const mine = doc
+    ? isAdmin
+      ? (data?.patients.filter((p) => p.doctorId === doc.id) ?? [])
+      : (data?.patients ?? [])
+    : [];
   const selected = mine.find((p) => p.id === pid) ?? mine[0];
   const shown = mine.filter((p) => t(p.name).toLowerCase().includes(q.trim().toLowerCase()) || p.name.toLowerCase().includes(q.trim().toLowerCase()));
   const upcoming = (data?.appointments ?? []).filter((a) => a.doctorId === doc?.id && new Date(a.startsAt).getTime() >= Date.now()).length;
@@ -55,6 +62,7 @@ function DoctorPage() {
         <DataError onRetry={() => void query.refetch()} />
       ) : (
         <>
+          {isAdmin && (
           <select
             aria-label={t("اختر الطبيب")}
             value={doc.id}
@@ -70,6 +78,7 @@ function DoctorPage() {
               </option>
             ))}
           </select>
+          )}
           <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
             <Stat label="إجمالي الحالات" value={doc.cases} />
             <Stat label="ولادات" value={doc.deliveries} />
