@@ -150,8 +150,10 @@ export function SignUpForm() {
             <input
               name="phone"
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
               autoComplete="tel"
+              maxLength={11}
+              placeholder="01012345678"
               dir="ltr"
               aria-invalid={!!fieldErrors.phone}
               aria-describedby={fieldErrors.phone ? "sign-up-phone-error" : undefined}

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { changeUserRole, fetchContactMessages, fetchUsers, setMessageHandled, type AppRoleValue } from "@/lib/extras";
+import { validatePhone } from "@/lib/validation";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { requireRole, useAuth } from "@/lib/auth";
@@ -67,6 +68,11 @@ function StaffAccountPanel() {
         onSubmit={(e) => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
+          const phoneError = validatePhone(String(fd.get("phone") ?? ""));
+          if (phoneError) {
+            toast.error(t(phoneError));
+            return;
+          }
           setResult(null);
           mutation.mutate({
             fullName: String(fd.get("fullName") ?? ""),
@@ -80,7 +86,7 @@ function StaffAccountPanel() {
       >
         <input name="fullName" required placeholder={t("الاسم الكامل")} aria-label={t("الاسم الكامل")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
         <input name="email" type="email" required dir="ltr" placeholder="name@example.com" aria-label={t("البريد الإلكتروني")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
-        <input name="phone" dir="ltr" inputMode="tel" placeholder={t("رقم الهاتف (اختياري)")} aria-label={t("رقم الهاتف (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
+        <input name="phone" dir="ltr" inputMode="numeric" maxLength={11} placeholder="01012345678" aria-label={t("رقم الهاتف (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
         <select name="role" aria-label={t("الدور")} className="rounded-xl border bg-background px-4 py-2.5 text-sm">
           <option value="doctor">{t("طبيب")}</option>
           <option value="nurse">{t("تمريض")}</option>

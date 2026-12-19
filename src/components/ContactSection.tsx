@@ -5,6 +5,7 @@ import { usePreferences } from "@/components/Preferences";
 import { sendContactMessage } from "@/lib/extras";
 import { isSupabaseConfigured } from "@/integrations/supabase/client";
 import { clinicContact } from "@/data/clinic";
+import { validatePhone } from "@/lib/validation";
 
 const field =
   "w-full rounded-2xl border bg-background px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -25,7 +26,9 @@ export function ContactSection() {
     const validationError =
       form.name.trim().length < 2
         ? "الاسم قصير جداً"
-        : !form.email.trim() && !form.phone.trim()
+        : validatePhone(form.phone)
+          ? validatePhone(form.phone)
+          : !form.email.trim() && !form.phone.trim()
           ? "أدخلي البريد الإلكتروني أو رقم الهاتف ليتمكن الفريق من الرد."
           : form.message.trim().length < 5
             ? "الرسالة قصيرة جداً"
@@ -113,7 +116,7 @@ export function ContactSection() {
               </label>
               <label className="block text-sm font-medium">
                 {t("رقم الهاتف")}
-                <input className={`${field} mt-1.5`} dir="ltr" inputMode="tel" value={form.phone} onChange={set("phone")} maxLength={40} autoComplete="tel" />
+                <input className={`${field} mt-1.5`} dir="ltr" inputMode="tel" value={form.phone} onChange={set("phone")} maxLength={11} autoComplete="tel" placeholder="01012345678" />
               </label>
             </div>
             <label className="block text-sm font-medium">

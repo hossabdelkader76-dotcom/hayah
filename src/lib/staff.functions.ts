@@ -52,6 +52,9 @@ export const createStaffAccount = createServerFn({ method: "POST" })
     if (fullName.length < 2) throw new Error("الاسم قصير جداً");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("بريد إلكتروني غير صحيح");
     if (input.role !== "doctor" && input.role !== "nurse") throw new Error("دور غير صحيح");
+    const phone = input.phone?.trim() ?? "";
+    if (phone && !/^01\d{9}$/.test(phone))
+      throw new Error("رقم الهاتف يجب أن يكون 11 رقماً ويبدأ بـ 01 (مثال: 01012345678).");
     return { ...input, fullName, email, phone: input.phone?.trim() || undefined };
   })
   .handler(async ({ data, context }): Promise<CreateStaffResult> => {

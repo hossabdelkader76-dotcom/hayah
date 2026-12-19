@@ -375,7 +375,7 @@ const english: Record<string, string> = {
   "تأكيد كلمة المرور": "Confirm password",
   "يرجى تأكيد كلمة المرور.": "Please confirm your password.",
   "كلمتا المرور غير متطابقتين.": "Passwords do not match.",
-  "رقم الهاتف غير صالح.": "The phone number is invalid.",
+  "رقم الهاتف يجب أن يكون 11 رقماً ويبدأ بـ 01 (مثال: 01012345678).": "Phone number must be exactly 11 digits starting with 01 (e.g. 01012345678).",
   "إظهار كلمة المرور": "Show password",
   "إخفاء كلمة المرور": "Hide password",
   "نسيت كلمة المرور؟": "Forgot your password?",

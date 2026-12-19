@@ -54,8 +54,14 @@ describe("form validation", () => {
     expect(validatePhone("abc!!!")).not.toBeNull();
     expect(validatePhone("123")).not.toBeNull();
     expect(validatePhone("01098765432")).toBeNull();
-    expect(validatePhone("+20 109 876 5432")).toBeNull();
-    expect(validatePhone("(010) 9876-5432")).toBeNull();
+    expect(validatePhone("01198765432")).toBeNull();
+    expect(validatePhone("+20 109 876 5432")).not.toBeNull();
+    expect(validatePhone("0109876543")).not.toBeNull(); // 10 digits
+    expect(validatePhone("010987654321")).not.toBeNull(); // 12 digits
+    expect(validatePhone("02098765432")).not.toBeNull(); // not 01
+    expect(validatePhone("01098 765432")).not.toBeNull(); // space
+    expect(validatePhone("0109876543a")).not.toBeNull(); // letter
+    expect(validatePhone("(010) 9876-5432")).not.toBeNull(); // symbols
   });
 });
 

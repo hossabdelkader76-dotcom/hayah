@@ -38,12 +38,16 @@ export function validatePasswordConfirmation(
   return null;
 }
 
-/** Optional field: empty is fine, but a provided value must look like a phone number. */
+/**
+ * Egyptian mobile: exactly 11 digits starting with 01 (01 + 9 digits),
+ * numeric only — no spaces, country code, or symbols.
+ * Optional field: empty is fine, a provided value must match exactly.
+ */
 export function validatePhone(value: string): string | null {
   const phone = value.trim();
   if (!phone) return null;
-  const digits = phone.replace(/[\s()-]/g, "");
-  if (!/^\+?\d{7,15}$/.test(digits)) return "رقم الهاتف غير صالح.";
+  if (!/^01\d{9}$/.test(phone))
+    return "رقم الهاتف يجب أن يكون 11 رقماً ويبدأ بـ 01 (مثال: 01012345678).";
   return null;
 }
 

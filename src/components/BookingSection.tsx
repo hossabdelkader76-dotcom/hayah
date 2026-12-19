@@ -311,7 +311,9 @@ export function BookingSection({
               "رقم الهاتف",
               textInput("phone", {
                 type: "tel",
-                inputMode: "tel",
+                inputMode: "numeric",
+                maxLength: 11,
+                placeholder: "01012345678",
                 dir: "ltr",
                 autoComplete: "tel",
               }),
