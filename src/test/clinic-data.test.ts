@@ -106,8 +106,8 @@ describe("mapDoctor", () => {
       { ...schedule("الأحد", "09:00:00", "10:00:00"), doctor_id: "other-doc" },
     ]);
     expect(view.schedule).toEqual([
-      { day: "السبت", from: "10:00", to: "16:00" },
-      { day: "الأربعاء", from: "12:00", to: "18:00" },
+      { id: "s-السبت", day: "السبت", from: "10:00", to: "16:00" },
+      { id: "s-الأربعاء", day: "الأربعاء", from: "12:00", to: "18:00" },
     ]);
   });
 });

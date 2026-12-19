@@ -33,7 +33,9 @@ Supabase (Postgres + Auth + Row Level Security + Storage).
    `drizzle/migrations/0003_doctor_isolation.sql` (doctor-scoped RLS: a
    doctor only sees his own patients/appointments/bills/files).
    `drizzle/migrations/0004_bilingual_names.sql` (English display
-   names: `name_en`/`full_name_en` columns + seeded translations).
+   names: `name_en`/`full_name_en` columns + seeded translations), then
+   `drizzle/migrations/0005_doctor_schedule.sql` (doctors manage their
+   own weekly clinic schedule; admin manages any doctor's).
 3. Optional test accounts (3 per role, not shown in the UI):
    run `docs/TEST_ACCOUNTS.sql`. Delete before real launch.
 4. `cp .env.example .env` and fill in your Supabase values.

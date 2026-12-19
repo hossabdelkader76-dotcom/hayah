@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { requireRole, useAuth } from "@/lib/auth";
 import { useState } from "react";
-import { Shell, Panel, Stat, Table, Pill } from "@/components/Shell";
+import { Shell, Panel, Stat, Table } from "@/components/Shell";
 import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { PatientCard } from "@/components/PatientCard";
 import { PatientSummary } from "@/components/PatientSummary";
 import { ScansPanel } from "@/components/ScansPanel";
+import { ScheduleManager } from "@/components/ScheduleManager";
 import { appointmentDate, appointmentTime, fetchDoctorData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
 import { displayName } from "@/lib/display-name";
@@ -90,17 +91,7 @@ function DoctorPage() {
           </div>
           <div className="grid gap-6 md:grid-cols-2">
             <Panel title="مواعيد العيادة">
-              {doc.schedule.length === 0 ? (
-                <DataEmpty message="لا توجد مواعيد بعد." />
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {doc.schedule.map((s) => (
-                    <Pill key={s.day}>
-                      {t(s.day)}: {s.from} - {s.to}
-                    </Pill>
-                  ))}
-                </div>
-              )}
+              <ScheduleManager doctorId={doc.id} schedule={doc.schedule} />
             </Panel>
             <Panel title="مواعيد اليوم">
               {appointments.length === 0 ? (

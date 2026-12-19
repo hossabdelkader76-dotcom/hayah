@@ -22,7 +22,7 @@ export type AppointmentRow = Tables<"appointments">;
 export type NurseTaskRow = Tables<"nurse_tasks">;
 export type ServiceRow = Tables<"services">;
 
-export type ScheduleSlot = { day: string; from: string; to: string };
+export type ScheduleSlot = { id?: string; day: string; from: string; to: string };
 
 export type DoctorView = {
   id: string;
@@ -113,7 +113,7 @@ export function mapDoctor(row: DoctorRow, schedules: ScheduleRow[]): DoctorView 
     schedule: schedules
       .filter((s) => s.doctor_id === row.id)
       .sort((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day))
-      .map((s) => ({ day: s.day, from: shortTime(s.start_time), to: shortTime(s.end_time) })),
+      .map((s) => ({ id: s.id, day: s.day, from: shortTime(s.start_time), to: shortTime(s.end_time) })),
   };
 }
 

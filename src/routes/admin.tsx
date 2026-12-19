@@ -12,6 +12,8 @@ import { egp } from "@/data/clinic";
 import { billDue, billTotal, fetchAdminData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
 import { displayName } from "@/lib/display-name";
+import { ScheduleManager } from "@/components/ScheduleManager";
+import type { DoctorView } from "@/lib/clinic-data";
 
 import { createStaffAccount, type CreateStaffResult, type StaffRole } from "@/lib/staff.functions";
 
@@ -161,6 +163,36 @@ function StaffAccountPanel() {
             </p>
           )}
         </div>
+      )}
+    </Panel>
+  );
+}
+
+/** Admin manages any doctor's weekly clinic schedule. */
+function ScheduleAdminPanel({ doctors }: { doctors: DoctorView[] }) {
+  const { language, t } = usePreferences();
+  const [docId, setDocId] = useState<string | null>(null);
+  const doc = doctors.find((d) => d.id === docId) ?? doctors[0];
+  return (
+    <Panel title="إدارة مواعيد الأطباء">
+      {doctors.length === 0 || !doc ? (
+        <DataEmpty message="لا توجد بيانات." />
+      ) : (
+        <>
+          <select
+            aria-label={t("اختر الطبيب")}
+            value={doc.id}
+            onChange={(e) => setDocId(e.target.value)}
+            className="mb-4 rounded-lg border bg-card px-3 py-2"
+          >
+            {doctors.map((d) => (
+              <option key={d.id} value={d.id}>
+                {displayName(d.name, d.nameEn, language)}
+              </option>
+            ))}
+          </select>
+          <ScheduleManager key={doc.id} doctorId={doc.id} schedule={doc.schedule} />
+        </>
       )}
     </Panel>
   );
@@ -330,7 +362,7 @@ function Admin() {
                 d.surgeries,
                 <div key="s" className="flex flex-wrap gap-1">
                   {d.schedule.map((s) => (
-                    <Pill key={s.day}>
+                    <Pill key={s.id ?? `${s.day}-${s.from}`}>
                       {t(s.day)} {s.from}-{s.to}
                     </Pill>
                   ))}
@@ -339,6 +371,7 @@ function Admin() {
               ])}
             />
           </Panel>
+          <ScheduleAdminPanel doctors={data.doctors} />
           <div className="grid gap-6 md:grid-cols-2">
             <Panel title="قائمة الأسعار">
               <Table
