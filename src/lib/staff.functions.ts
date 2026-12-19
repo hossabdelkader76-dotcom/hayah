@@ -24,6 +24,8 @@ export type CreateStaffInput = {
   fullNameEn?: string;
   email: string;
   phone?: string;
+  specialty?: string;
+  specialtyEn?: string;
   role: StaffRole;
   mode: "password" | "invite";
 };
@@ -57,7 +59,7 @@ export const createStaffAccount = createServerFn({ method: "POST" })
     const phone = input.phone?.trim() ?? "";
     if (phone && !/^01\d{9}$/.test(phone))
       throw new Error("رقم الهاتف يجب أن يكون 11 رقماً ويبدأ بـ 01 (مثال: 01012345678).");
-    return { ...input, fullName, fullNameEn: input.fullNameEn?.trim() || undefined, email, phone: input.phone?.trim() || undefined };
+    return { ...input, fullName, fullNameEn: input.fullNameEn?.trim() || undefined, email, phone: input.phone?.trim() || undefined, specialty: input.specialty?.trim() || undefined, specialtyEn: input.specialtyEn?.trim() || undefined };
   })
   .handler(async ({ data, context }): Promise<CreateStaffResult> => {
     // 1) Caller must be an admin (checked with the caller's own token + RLS).
@@ -120,10 +122,19 @@ export const createStaffAccount = createServerFn({ method: "POST" })
     if (insertRoleError) throw new Error(insertRoleError.message);
     await supabaseAdmin.from("patients").delete().eq("user_id", userId);
     if (data.role === "doctor") {
-      const row = { user_id: userId, name: data.fullName, name_en: data.fullNameEn ?? null, phone: data.phone ?? null };
+      const row = {
+        user_id: userId,
+        name: data.fullName,
+        name_en: data.fullNameEn ?? null,
+        phone: data.phone ?? null,
+        // Default matches the doctors table default when admin leaves it blank.
+        specialty: data.specialty ?? "نساء وتوليد",
+        specialty_en: data.specialtyEn ?? null,
+      };
       const res = await supabaseAdmin.from("doctors").upsert(row, { onConflict: "user_id" });
       if (res.error) {
-        const { name_en: _ignored, ...legacy } = row;
+        // name_en / specialty_en arrive with migrations 0004 / 0007.
+        const { name_en: _n, specialty_en: _s, ...legacy } = row;
         await supabaseAdmin.from("doctors").upsert(legacy, { onConflict: "user_id" });
       }
     } else {

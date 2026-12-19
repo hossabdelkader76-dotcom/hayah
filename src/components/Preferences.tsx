@@ -6,7 +6,7 @@ type Theme = "light" | "dark";
 
 const english: Record<string, string> = {
   "احجزي موعدك، تابعي حملك أسبوعاً بأسبوع، واحتفظي بأشعتك وتقاريرك في مكان آمن — بخصوصية كاملة وبدون انتظار.": "Book your appointment, follow your pregnancy week by week, and keep your scans and reports in one safe place — fully private, no waiting.",
-  "القسم تحت إدارة م. أشرقت · م. محمد حسام · م. يوسف نبيل": "Department under the management of Eng. Ashraqat · Eng. Mohamed Hossam · Eng. Yousef Nabeel",
+  "القسم تحت إدارة د. أشرقت · د. محمد حسام · د. يوسف نبيل": "Department under the management of Dr. Ashraqat · Dr. Mohamed Hossam · Dr. Youssef Nabeel",
   "أم تحمل مولودها — رسم توضيحي": "Mother holding her baby — illustration",
   "رعايتنا لكِ": "Our care for you",
   "متابعة الحمل والولادة": "Pregnancy & birth care",
@@ -163,6 +163,13 @@ const english: Record<string, string> = {
   "الأطباء وعدد الحالات": "Doctors and case totals",
   "الاسم": "Name",
   "التخصص": "Specialty",
+  "التخصص (اختياري)": "Specialty (optional)",
+  "التخصص بالإنجليزية (اختياري)": "Specialty in English (optional)",
+  "تعديل التخصص": "Edit specialty",
+  "حفظ التخصص": "Save specialty",
+  "تم حفظ التخصص.": "Specialty saved.",
+  "تعذر حفظ التخصص.": "Could not save specialty.",
+  "اكتب تخصصك كما تريد ظهوره للمريضات، ويمكنك كتابته بالإنجليزية أيضاً.": "Write your specialty as you want patients to see it; you can add it in English too.",
   "الخبرة": "Experience",
   "إجمالي الحالات": "Total cases",
   "ولادات": "Deliveries",

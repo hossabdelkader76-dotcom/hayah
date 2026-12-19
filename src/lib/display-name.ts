@@ -36,3 +36,19 @@ export function displayName(
   if (language !== "en") return name;
   return nameEn?.trim() || KNOWN_NAME_EN[name.trim()] || name;
 }
+
+/**
+ * Doctor specialty display. Arabic mode shows the stored specialty;
+ * English mode prefers specialty_en (migration 0007), then the known
+ * controlled-vocabulary translation via t(), then the stored free text
+ * exactly as entered.
+ */
+export function displaySpecialty(
+  specialty: string | null | undefined,
+  specialtyEn: string | null | undefined,
+  language: "ar" | "en",
+  t: (value: string) => string,
+): string {
+  if (language === "en" && specialtyEn?.trim()) return specialtyEn.trim();
+  return specialty ? t(specialty) : "";
+}

@@ -20,6 +20,7 @@ const doctorRow: DoctorRow = {
   name: "د. منى عبد الرحمن",
   name_en: "Dr. Mona Abdel Rahman",
   specialty: "استشاري نساء وتوليد",
+  specialty_en: null,
   phone: "01001234567",
   years: 18,
   cases: 1240,

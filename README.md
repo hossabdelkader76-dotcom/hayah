@@ -37,7 +37,9 @@ Supabase (Postgres + Auth + Row Level Security + Storage).
    `drizzle/migrations/0005_doctor_schedule.sql` (doctors manage their
    own weekly clinic schedule; admin manages any doctor's), then
    `drizzle/migrations/0006_appointment_cancellation.sql` (doctor/patient/
-   admin cancel an appointment with a reason; cancelled slots free up).
+   admin cancel an appointment with a reason; cancelled slots free up), then
+   `drizzle/migrations/0007_doctor_specialty.sql` (admin sets a doctor's
+   specialty at account creation; doctor edits his own specialty).
 3. Optional test accounts (3 per role, not shown in the UI):
    run `docs/TEST_ACCOUNTS.sql`. Delete before real launch.
 4. `cp .env.example .env` and fill in your Supabase values.

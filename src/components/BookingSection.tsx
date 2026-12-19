@@ -5,7 +5,7 @@ import { Panel } from "@/components/Shell";
 import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { FieldError, focusFirstInvalid, inputClassName } from "@/components/form-fields";
 import { usePreferences } from "@/components/Preferences";
-import { displayName } from "@/lib/display-name";
+import { displayName, displaySpecialty } from "@/lib/display-name";
 
 import { egp } from "@/data/clinic";
 import { supabase } from "@/integrations/supabase/client";
@@ -492,7 +492,7 @@ export function BookingSection({
                     className={choiceClass(doctorId === d.id)}
                   >
                     <span className="font-semibold">{displayName(d.name, d.nameEn, language)}</span>
-                    <span className="block text-sm text-muted-foreground">{t(d.specialty)}</span>
+                    <span className="block text-sm text-muted-foreground">{displaySpecialty(d.specialty, d.specialtyEn, language, t)}</span>
                     <span className="mt-1 block text-sm text-muted-foreground">
                       {d.schedule.length === 0
                         ? t("لا توجد مواعيد عيادة مسجلة.")

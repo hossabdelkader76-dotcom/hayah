@@ -12,7 +12,7 @@ import { egp } from "@/data/clinic";
 import { appointmentDate, appointmentTime, billDue, billTotal, fetchAdminData } from "@/lib/clinic-data";
 import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
 import { usePreferences } from "@/components/Preferences";
-import { displayName } from "@/lib/display-name";
+import { displayName, displaySpecialty } from "@/lib/display-name";
 import { ScheduleManager } from "@/components/ScheduleManager";
 import type { DoctorView } from "@/lib/clinic-data";
 
@@ -69,6 +69,7 @@ const CHART_TICK = { fontSize: 11, fill: "var(--muted-foreground)" } as const;
 function StaffAccountPanel() {
   const { t } = usePreferences();
   const qc = useQueryClient();
+  const [role, setRole] = useState<StaffRole>("doctor");
   const [result, setResult] = useState<CreateStaffResult | null>(null);
   const mutation = useMutation({
     mutationFn: (input: {
@@ -76,6 +77,8 @@ function StaffAccountPanel() {
       fullNameEn?: string;
       email: string;
       phone: string;
+      specialty?: string;
+      specialtyEn?: string;
       role: StaffRole;
       mode: "password" | "invite";
     }) => createStaffAccount({ data: input }),
@@ -108,6 +111,8 @@ function StaffAccountPanel() {
             fullNameEn: String(fd.get("fullNameEn") ?? ""),
             email: String(fd.get("email") ?? ""),
             phone: String(fd.get("phone") ?? ""),
+            specialty: String(fd.get("specialty") ?? ""),
+            specialtyEn: String(fd.get("specialtyEn") ?? ""),
             role: String(fd.get("role")) as StaffRole,
             mode: String(fd.get("mode")) as "password" | "invite",
           });
@@ -118,10 +123,16 @@ function StaffAccountPanel() {
         <input name="fullNameEn" dir="ltr" placeholder={t("الاسم بالإنجليزية (اختياري)")} aria-label={t("الاسم بالإنجليزية (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
         <input name="email" type="email" required dir="ltr" placeholder="name@example.com" aria-label={t("البريد الإلكتروني")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
         <input name="phone" dir="ltr" inputMode="numeric" maxLength={11} placeholder="01012345678" aria-label={t("رقم الهاتف (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
-        <select name="role" aria-label={t("الدور")} className="rounded-xl border bg-background px-4 py-2.5 text-sm">
+        <select name="role" value={role} onChange={(e) => setRole(e.target.value as StaffRole)} aria-label={t("الدور")} className="rounded-xl border bg-background px-4 py-2.5 text-sm">
           <option value="doctor">{t("طبيب")}</option>
           <option value="nurse">{t("تمريض")}</option>
         </select>
+        {role === "doctor" && (
+          <>
+            <input name="specialty" placeholder={t("التخصص (اختياري)")} aria-label={t("التخصص (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
+            <input name="specialtyEn" dir="ltr" placeholder={t("التخصص بالإنجليزية (اختياري)")} aria-label={t("التخصص بالإنجليزية (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
+          </>
+        )}
         <select name="mode" aria-label={t("طريقة التسليم")} className="rounded-xl border bg-background px-4 py-2.5 text-sm">
           <option value="password">{t("كلمة مرور مؤقتة أسلّمها بنفسي")}</option>
           <option value="invite">{t("دعوة بالبريد الإلكتروني")}</option>
@@ -356,7 +367,7 @@ function Admin() {
               ]}
               rows={data.doctors.map((d) => [
                 <b key="n">{displayName(d.name, d.nameEn, language)}</b>,
-                t(d.specialty),
+                displaySpecialty(d.specialty, d.specialtyEn, language, t),
                 `${d.years} ${t("سنة")}`,
                 d.cases,
                 d.deliveries,

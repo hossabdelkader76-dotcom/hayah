@@ -29,6 +29,7 @@ export type DoctorView = {
   name: string;
   nameEn: string | null;
   specialty: string;
+  specialtyEn: string | null;
   phone: string | null;
   years: number;
   cases: number;
@@ -108,6 +109,7 @@ export function mapDoctor(row: DoctorRow, schedules: ScheduleRow[]): DoctorView 
     name: row.name,
     nameEn: row.name_en ?? null,
     specialty: row.specialty,
+    specialtyEn: row.specialty_en ?? null,
     phone: row.phone,
     years: row.years,
     cases: row.cases,

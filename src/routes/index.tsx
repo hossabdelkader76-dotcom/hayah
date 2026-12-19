@@ -212,7 +212,7 @@ function Index() {
               </Link>
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
-              {t("القسم تحت إدارة م. أشرقت · م. محمد حسام · م. يوسف نبيل")}
+              {t("القسم تحت إدارة د. أشرقت · د. محمد حسام · د. يوسف نبيل")}
             </p>
           </div>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayName } from "@/lib/display-name";
+import { displayName, displaySpecialty } from "@/lib/display-name";
 
 describe("displayName", () => {
   it("shows the Arabic name in Arabic mode", () => {
@@ -22,5 +22,22 @@ describe("displayName", () => {
   it("falls back to the stored name when no English name exists", () => {
     expect(displayName("test1", null, "en")).toBe("test1");
     expect(displayName(null, null, "en")).toBe("");
+  });
+});
+
+describe("displaySpecialty", () => {
+  const t = (v: string) => (v === "نساء وتوليد" ? "Obstetrics & Gynecology" : v);
+
+  it("shows the stored specialty in Arabic mode", () => {
+    expect(displaySpecialty("نساء وتوليد", "OB/GYN", "ar", (v) => v)).toBe("نساء وتوليد");
+  });
+
+  it("prefers specialty_en in English mode", () => {
+    expect(displaySpecialty("نساء وتوليد", "OB/GYN consultant", "en", t)).toBe("OB/GYN consultant");
+  });
+
+  it("falls back to known-vocabulary translation, then free text as entered", () => {
+    expect(displaySpecialty("نساء وتوليد", null, "en", t)).toBe("Obstetrics & Gynecology");
+    expect(displaySpecialty("جراحة مناظير متقدمة", null, "en", t)).toBe("جراحة مناظير متقدمة");
   });
 });

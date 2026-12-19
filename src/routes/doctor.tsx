@@ -8,10 +8,11 @@ import { PatientCard } from "@/components/PatientCard";
 import { PatientSummary } from "@/components/PatientSummary";
 import { ScansPanel } from "@/components/ScansPanel";
 import { ScheduleManager } from "@/components/ScheduleManager";
+import { SpecialtyEditor } from "@/components/SpecialtyEditor";
 import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
 import { appointmentDate, appointmentTime, fetchDoctorData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
-import { displayName } from "@/lib/display-name";
+import { displayName, displaySpecialty } from "@/lib/display-name";
 
 
 export const Route = createFileRoute("/doctor")({
@@ -58,7 +59,7 @@ function DoctorPage() {
   return (
     <Shell
       title={doc ? displayName(doc.name, doc.nameEn, language) : "واجهة الدكتور"}
-      subtitle={doc ? t(doc.specialty) : "مواعيد الطبيب وحالاته"}
+      subtitle={doc ? displaySpecialty(doc.specialty, doc.specialtyEn, language, t) : "مواعيد الطبيب وحالاته"}
     >
       {query.isPending ? (
         <DataLoading />
@@ -90,6 +91,11 @@ function DoctorPage() {
             <Stat label="مريضات حالياً" value={mine.length} />
             <Stat label="مواعيد قادمة" value={upcoming} />
           </div>
+          {!isAdmin && (
+            <Panel title="تعديل التخصص">
+              <SpecialtyEditor doctorId={doc.id} specialty={doc.specialty} specialtyEn={doc.specialtyEn} />
+            </Panel>
+          )}
           <div className="grid gap-6 md:grid-cols-2">
             <Panel title="مواعيد العيادة">
               <ScheduleManager doctorId={doc.id} schedule={doc.schedule} />

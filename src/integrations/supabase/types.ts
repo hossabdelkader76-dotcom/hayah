@@ -225,6 +225,7 @@ export type Database = {
           name_en: string | null
           phone: string | null
           specialty: string
+          specialty_en: string | null
           surgeries: number
           user_id: string | null
           years: number
@@ -239,6 +240,7 @@ export type Database = {
           name_en?: string | null
           phone?: string | null
           specialty?: string
+          specialty_en?: string | null
           surgeries?: number
           user_id?: string | null
           years?: number
@@ -252,6 +254,7 @@ export type Database = {
           name_en?: string | null
           phone?: string | null
           specialty?: string
+          specialty_en?: string | null
           surgeries?: number
           user_id?: string | null
           years?: number
