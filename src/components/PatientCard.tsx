@@ -16,14 +16,14 @@ export function PatientCard({ p }: { p: PatientView }) {
         <Info k="السن" v={p.age != null ? `${p.age} ${t("سنة")}` : missing} />
         <Info k="فصيلة الدم" v={p.bloodType ?? missing} />
         <Info k="الهاتف" v={p.phone ?? missing} />
-        <Info k="الحالة" v={<Pill>{p.status}</Pill>} />
+        <Info k="الحالة" v={<Pill>{t(p.status)}</Pill>} />
         <Info
           k="أسبوع الحمل"
           v={p.pregnancyWeek ? `${t("الأسبوع")} ${p.pregnancyWeek}` : missing}
         />
         <Info k="الطبيب المعالج" v={p.doctorName ? displayName(p.doctorName, p.doctorNameEn, language) : t("لا يوجد طبيب معيّن بعد")} />
-        <Info k="الغرفة" v={p.room ?? missing} />
-        <Info k="الحساسية" v={(p.allergies || "لا يوجد")} />
+        <Info k="الغرفة" v={p.room ? t(p.room) : missing} />
+        <Info k="الحساسية" v={!p.allergies || p.allergies === "لا يوجد" ? t("لا يوجد") : p.allergies} />
         <Info k="التاريخ المرضي" v={p.history ? p.history : missing} />
         <Info k="آخر زيارة" v={p.lastVisit ?? missing} />
         <Info k="الزيارة القادمة" v={p.nextVisit ?? missing} />

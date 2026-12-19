@@ -120,9 +120,9 @@ function NursePage() {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="font-bold">{displayName(p.name, p.nameEn, language)}</div>
-                          <div className="text-xs text-muted-foreground">{t("الغرفة")}: {p.room ?? missing}</div>
+                          <div className="text-xs text-muted-foreground">{t("الغرفة")}: {p.room ? t(p.room) : missing}</div>
                         </div>
-                        <Pill>{p.status}</Pill>
+                        <Pill>{t(p.status)}</Pill>
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
                         <Vital icon={Activity} k="الضغط" v={p.vitals.bp ?? missing} flag={bpFlag(p.vitals.bp)} />
@@ -130,7 +130,7 @@ function NursePage() {
                         <Vital icon={Thermometer} k="الحرارة" v={p.vitals.temp != null ? `${p.vitals.temp}°` : missing} flag={p.vitals.temp != null && p.vitals.temp >= 38} />
                         <Vital icon={Scale} k="الوزن" v={p.vitals.weight != null ? `${p.vitals.weight} ${t("كجم")}` : missing} flag={false} />
                       </div>
-                      <p className="mt-3 text-xs text-muted-foreground">{t("الحساسية")}: {(p.allergies || "لا يوجد")}</p>
+                      <p className="mt-3 text-xs text-muted-foreground">{t("الحساسية")}: {!p.allergies || p.allergies === "لا يوجد" ? t("لا يوجد") : p.allergies}</p>
                     </div>
                   );
                 })}
@@ -140,7 +140,7 @@ function NursePage() {
           <Panel title="فريق التمريض">
             <Table
               head={["الاسم", "الوردية", "القسم"]}
-              rows={data.nurses.map((n) => [displayName(n.name, n.nameEn, language), t(n.shift), t(n.ward)])}
+              rows={data.nurses.map((n) => [displayName(n.name, n.nameEn, language), n.shift ? t(n.shift) : t("غير مسجل"), n.ward ? t(n.ward) : t("غير مسجل")])}
             />
           </Panel>
         </>

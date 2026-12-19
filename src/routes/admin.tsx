@@ -254,8 +254,8 @@ function Admin() {
     if (!data) return [];
     const counts = new Map<string, number>();
     for (const p of data.patients) counts.set(p.status, (counts.get(p.status) ?? 0) + 1);
-    return [...counts].map(([name, value]) => ({ name, value }));
-  }, [data]);
+    return [...counts].map(([name, value]) => ({ name: t(name), value }));
+  }, [data, t]);
   const filteredPatients = useMemo(() => {
     if (!data) return [];
     const q = search.trim().toLowerCase();
@@ -387,7 +387,7 @@ function Admin() {
             <Panel title="التمريض">
               <Table
                 head={["الاسم", "الوردية", "القسم"]}
-                rows={data.nurses.map((n) => [displayName(n.name, n.nameEn, language), t(n.shift), t(n.ward)])}
+                rows={data.nurses.map((n) => [displayName(n.name, n.nameEn, language), n.shift ? t(n.shift) : t("غير مسجل"), n.ward ? t(n.ward) : t("غير مسجل")])}
               />
             </Panel>
           </div>
@@ -482,9 +482,9 @@ function Admin() {
                 rows={filteredPatients.map((p) => [
                   <b key="n">{displayName(p.name, p.nameEn, language)}</b>,
                   p.age ?? t("غير مسجل"),
-                  <Pill key="s">{p.status}</Pill>,
+                  <Pill key="s">{t(p.status)}</Pill>,
                   p.doctorName ? displayName(p.doctorName, p.doctorNameEn, language) : t("لا يوجد طبيب معيّن بعد"),
-                  p.room ?? t("غير مسجل"),
+                  p.room ? t(p.room) : t("غير مسجل"),
                   egp(billTotal(p.bills), language),
                   egp(billDue(p.bills), language),
                 ])}

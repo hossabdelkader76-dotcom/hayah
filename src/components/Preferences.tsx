@@ -225,7 +225,12 @@ const english: Record<string, string> = {
   "واجهة الدكتور — حياة": "Doctor view — HAYAH",
   "واجهة التمريض — حياة": "Nursing view — HAYAH",
   "واجهة المريضة — حياة": "Patient view — HAYAH",
-  "استشاري نساء وتوليد": "Obstetrics & gynecology consultant",
+  "نساء وتوليد": "Obstetrics & Gynecology",
+  "استشاري نساء وتوليد": "Consultant Obstetrician & Gynaecologist",
+  "أخصائي نساء وتوليد": "Obstetrics & Gynecology specialist",
+  "طبيب نساء وتوليد": "Obstetrician & Gynecologist",
+  "كشف": "Consultation",
+  "فحص دوري": "Routine screening",
   "أخصائي حقن مجهري وعقم": "IVF and infertility specialist",
   "أخصائي حمل حرج": "High-risk pregnancy specialist",
   "غرفة الولادة": "Delivery ward",
@@ -477,6 +482,21 @@ const english: Record<string, string> = {
 };
 
 /**
+ * Translate UI strings and DB controlled vocabulary (specialty, patient
+ * status, ward, shift, service/appointment type, weekday). Proper names and
+ * free text are never passed here; unknown values render as stored.
+ * Room values are stored as "غرفة 3", so translate that pattern too.
+ */
+export function translateControlledVocabulary(text: string, language: Language): string {
+  if (language !== "en") return text;
+  const known = english[text];
+  if (known) return known;
+  const room = text.match(/^غرفة\s+(.+)$/);
+  if (room) return `Room ${room[1]}`;
+  return text;
+}
+
+/**
  * Route head() titles are authored in Arabic (the default language), so the
  * tab title does not follow the language switcher by itself. Translate it
  * segment by segment ("Page — Section") in whichever direction is needed;
@@ -556,7 +576,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     theme,
     setLanguage,
     setTheme,
-    t: (text: string) => (language === "en" ? english[text] ?? text : text),
+    t: (text: string) => translateControlledVocabulary(text, language),
   };
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

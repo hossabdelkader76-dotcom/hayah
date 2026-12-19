@@ -131,7 +131,7 @@ export function ScansPanel({ patientId, canDelete }: { patientId: string; canDel
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-semibold" dir="auto">{f.file_name}</div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                      <Pill>{categories.find((c) => c.value === f.category)?.label ?? f.category}</Pill>
+                      <Pill>{t(categories.find((c) => c.value === f.category)?.label ?? f.category)}</Pill>
                       <span>{formatSize(f.size_bytes)}</span>
                       <span>{new Date(f.created_at).toLocaleDateString(language === "ar" ? "ar-EG" : "en-GB")}</span>
                     </div>
