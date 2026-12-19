@@ -13,6 +13,8 @@ import {
 import { doctors, services, egp } from "@/data/clinic";
 import { ContactSection } from "@/components/ContactSection";
 import { PreferencesBar, usePreferences } from "@/components/Preferences";
+import { displayName } from "@/lib/display-name";
+
 import { Brand, BrandFooter } from "@/components/Brand";
 import { roleHome, useAuth } from "@/lib/auth";
 
@@ -211,7 +213,7 @@ function Index() {
               </Link>
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
-              {t("فريق القسم")}: {doctors.map((d) => d.name).join(" · ")}
+              {t("فريق القسم")}: {doctors.map((d) => displayName(d.name, d.nameEn, language)).join(" · ")}
             </p>
           </div>
 

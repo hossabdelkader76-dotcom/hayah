@@ -111,6 +111,7 @@ export type Database = {
           id?: string
           message: string
           name: string
+          name_en?: string | null
           phone?: string | null
         }
         Update: {
@@ -209,6 +210,7 @@ export type Database = {
           deliveries: number
           id: string
           name: string
+          name_en: string | null
           phone: string | null
           specialty: string
           surgeries: number
@@ -222,6 +224,7 @@ export type Database = {
           deliveries?: number
           id?: string
           name: string
+          name_en?: string | null
           phone?: string | null
           specialty?: string
           surgeries?: number
@@ -234,6 +237,7 @@ export type Database = {
           deliveries?: number
           id?: string
           name?: string
+          name_en?: string | null
           phone?: string | null
           specialty?: string
           surgeries?: number
@@ -283,6 +287,7 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          name_en: string | null
           shift: string
           user_id: string | null
           ward: string
@@ -292,6 +297,7 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          name_en?: string | null
           shift?: string
           user_id?: string | null
           ward?: string
@@ -300,6 +306,7 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          name_en?: string | null
           shift?: string
           user_id?: string | null
           ward?: string
@@ -318,6 +325,7 @@ export type Database = {
           id: string
           last_visit: string | null
           name: string
+          name_en: string | null
           next_visit: string | null
           phone: string | null
           pregnancy_week: number | null
@@ -340,6 +348,7 @@ export type Database = {
           id?: string
           last_visit?: string | null
           name: string
+          name_en?: string | null
           next_visit?: string | null
           phone?: string | null
           pregnancy_week?: number | null
@@ -361,6 +370,7 @@ export type Database = {
           id?: string
           last_visit?: string | null
           name?: string
+          name_en?: string | null
           next_visit?: string | null
           phone?: string | null
           pregnancy_week?: number | null
@@ -385,6 +395,7 @@ export type Database = {
         Row: {
           created_at: string
           full_name: string
+          full_name_en: string | null
           id: string
           phone: string | null
         }
@@ -392,12 +403,14 @@ export type Database = {
         Insert: {
           created_at?: string
           full_name?: string
+          full_name_en?: string | null
           id: string
           phone?: string | null
         }
         Update: {
           created_at?: string
           full_name?: string
+          full_name_en?: string | null
           id?: string
           phone?: string | null
         }

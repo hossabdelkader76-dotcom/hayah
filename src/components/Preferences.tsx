@@ -259,6 +259,7 @@ const english: Record<string, string> = {
   "إنشاء حساب": "Create account",
   "أنشئ حساباً واختر نوعه للبدء.": "Create an account and choose your role to get started.",
   "الاسم الكامل": "Full name",
+  "الاسم بالإنجليزية (اختياري)": "Name in English (optional)",
   "البريد الإلكتروني": "Email address",
   "رقم الهاتف (اختياري)": "Phone number (optional)",
   "كلمة المرور": "Password",

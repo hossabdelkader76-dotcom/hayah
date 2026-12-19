@@ -12,6 +12,8 @@ import { OnboardingTour } from "@/components/OnboardingTour";
 import { egp } from "@/data/clinic";
 import { appointmentDate, appointmentTime, fetchPatientData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
+import { displayName } from "@/lib/display-name";
+
 import { ArticleCard } from "@/components/ArticleCard";
 import { articleForCondition } from "@/data/articles";
 
@@ -52,11 +54,11 @@ function PatientPage() {
 
   return (
     <Shell
-      title={p ? `${t("أهلاً")}، ${p.name}` : "واجهة المريضة"}
+      title={p ? `${t("أهلاً")}، ${displayName(p.name, p.nameEn, language)}` : "واجهة المريضة"}
       subtitle={
         p
           ? nextVisitLabel
-            ? `${t("موعدك القادم")}: ${nextVisitLabel}${doc ? ` ${t("مع")} ${doc.name}` : ""}`
+            ? `${t("موعدك القادم")}: ${nextVisitLabel}${doc ? ` ${t("مع")} ${displayName(doc.name, doc.nameEn, language)}` : ""}`
             : t("لا يوجد موعد قادم")
           : "ملفي، مواعيدي، والفواتير"
       }
@@ -91,7 +93,7 @@ function PatientPage() {
             >
               {data.patients.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.name}
+                  {displayName(x.name, x.nameEn, language)}
                 </option>
               ))}
             </select>
@@ -125,7 +127,7 @@ function PatientPage() {
                 rows={myAppointments.map((a) => [
                   appointmentDate(a.startsAt),
                   appointmentTime(a.startsAt),
-                  a.doctorName ? a.doctorName : t("لا يوجد طبيب معيّن بعد"),
+                  a.doctorName ? displayName(a.doctorName, a.doctorNameEn, language) : t("لا يوجد طبيب معيّن بعد"),
                   t(a.type),
                 ])}
               />
@@ -140,7 +142,7 @@ function PatientPage() {
             </Panel>
           )}
           {doc && (
-            <Panel title={`${t("مواعيد")} ${doc.name}`}>
+            <Panel title={`${t("مواعيد")} ${displayName(doc.name, doc.nameEn, language)}`}>
               {doc.schedule.length === 0 ? (
                 <DataEmpty message="لا توجد مواعيد بعد." />
               ) : (

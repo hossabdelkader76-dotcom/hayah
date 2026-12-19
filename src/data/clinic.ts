@@ -20,9 +20,9 @@ export const services = [
 ];
 
 export const doctors = [
-  { id: "d1", name: "د. منى عبد الرحمن" },
-  { id: "d2", name: "د. أحمد السيد" },
-  { id: "d3", name: "د. سارة فؤاد" },
+  { id: "d1", name: "د. منى عبد الرحمن", nameEn: "Dr. Mona Abdel Rahman" },
+  { id: "d2", name: "د. أحمد السيد", nameEn: "Dr. Ahmed El-Sayed" },
+  { id: "d3", name: "د. سارة فؤاد", nameEn: "Dr. Sara Fouad" },
 ];
 
 export const egp = (n: number, language: "ar" | "en" = "ar") =>

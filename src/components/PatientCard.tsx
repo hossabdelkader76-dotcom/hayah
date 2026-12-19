@@ -3,13 +3,15 @@ import { Panel, Pill, Table } from "@/components/Shell";
 import { egp } from "@/data/clinic";
 import { billDue, billTotal, type PatientView } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
+import { displayName } from "@/lib/display-name";
+
 
 /** Patient file from a DB row; new sign-ups have many null fields. */
 export function PatientCard({ p }: { p: PatientView }) {
   const { language, t } = usePreferences();
   const missing = t("غير مسجل");
   return (
-    <Panel title={`${t("ملف المريضة")}: ${p.name}`}>
+    <Panel title={`${t("ملف المريضة")}: ${displayName(p.name, p.nameEn, language)}`}>
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <Info k="السن" v={p.age != null ? `${p.age} ${t("سنة")}` : missing} />
         <Info k="فصيلة الدم" v={p.bloodType ?? missing} />
@@ -19,7 +21,7 @@ export function PatientCard({ p }: { p: PatientView }) {
           k="أسبوع الحمل"
           v={p.pregnancyWeek ? `${t("الأسبوع")} ${p.pregnancyWeek}` : missing}
         />
-        <Info k="الطبيب المعالج" v={p.doctorName ? p.doctorName : t("لا يوجد طبيب معيّن بعد")} />
+        <Info k="الطبيب المعالج" v={p.doctorName ? displayName(p.doctorName, p.doctorNameEn, language) : t("لا يوجد طبيب معيّن بعد")} />
         <Info k="الغرفة" v={p.room ?? missing} />
         <Info k="الحساسية" v={(p.allergies || "لا يوجد")} />
         <Info k="التاريخ المرضي" v={p.history ? p.history : missing} />

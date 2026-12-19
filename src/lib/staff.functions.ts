@@ -21,6 +21,7 @@ export type StaffRole = "doctor" | "nurse";
 
 export type CreateStaffInput = {
   fullName: string;
+  fullNameEn?: string;
   email: string;
   phone?: string;
   role: StaffRole;
@@ -56,7 +57,7 @@ export const createStaffAccount = createServerFn({ method: "POST" })
     const phone = input.phone?.trim() ?? "";
     if (phone && !/^01\d{9}$/.test(phone))
       throw new Error("رقم الهاتف يجب أن يكون 11 رقماً ويبدأ بـ 01 (مثال: 01012345678).");
-    return { ...input, fullName, email, phone: input.phone?.trim() || undefined };
+    return { ...input, fullName, fullNameEn: input.fullNameEn?.trim() || undefined, email, phone: input.phone?.trim() || undefined };
   })
   .handler(async ({ data, context }): Promise<CreateStaffResult> => {
     // 1) Caller must be an admin (checked with the caller's own token + RLS).
@@ -71,7 +72,7 @@ export const createStaffAccount = createServerFn({ method: "POST" })
     // 2) Create the auth user with the service-role client (server only).
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const password = data.mode === "password" ? temporaryPassword() : null;
-    const metadata = { full_name: data.fullName, phone: data.phone ?? null };
+    const metadata = { full_name: data.fullName, full_name_en: data.fullNameEn ?? null, phone: data.phone ?? null };
 
     // Invite links must land on the set-password page; without redirectTo
     // Supabase sends them to the site home with a session hash and no UI to
@@ -97,11 +98,21 @@ export const createStaffAccount = createServerFn({ method: "POST" })
 
     // 3) The signup trigger made them a patient; replace with the staff
     //    role and link a doctor/nurse record, removing the patient file.
-    await supabaseAdmin.from("profiles").upsert({
+    // name_en columns arrive with migration 0004; retry without them so
+    // staff creation keeps working if code deploys before the migration.
+    const profile = await supabaseAdmin.from("profiles").upsert({
       id: userId,
       full_name: data.fullName,
+      full_name_en: data.fullNameEn ?? null,
       phone: data.phone ?? null,
     });
+    if (profile.error) {
+      await supabaseAdmin.from("profiles").upsert({
+        id: userId,
+        full_name: data.fullName,
+        phone: data.phone ?? null,
+      });
+    }
     await supabaseAdmin.from("user_roles").delete().eq("user_id", userId);
     const { error: insertRoleError } = await supabaseAdmin
       .from("user_roles")
@@ -109,13 +120,19 @@ export const createStaffAccount = createServerFn({ method: "POST" })
     if (insertRoleError) throw new Error(insertRoleError.message);
     await supabaseAdmin.from("patients").delete().eq("user_id", userId);
     if (data.role === "doctor") {
-      await supabaseAdmin
-        .from("doctors")
-        .upsert({ user_id: userId, name: data.fullName, phone: data.phone ?? null }, { onConflict: "user_id" });
+      const row = { user_id: userId, name: data.fullName, name_en: data.fullNameEn ?? null, phone: data.phone ?? null };
+      const res = await supabaseAdmin.from("doctors").upsert(row, { onConflict: "user_id" });
+      if (res.error) {
+        const { name_en: _ignored, ...legacy } = row;
+        await supabaseAdmin.from("doctors").upsert(legacy, { onConflict: "user_id" });
+      }
     } else {
-      await supabaseAdmin
-        .from("nurses")
-        .upsert({ user_id: userId, name: data.fullName }, { onConflict: "user_id" });
+      const row = { user_id: userId, name: data.fullName, name_en: data.fullNameEn ?? null };
+      const res = await supabaseAdmin.from("nurses").upsert(row, { onConflict: "user_id" });
+      if (res.error) {
+        const { name_en: _ignored, ...legacy } = row;
+        await supabaseAdmin.from("nurses").upsert(legacy, { onConflict: "user_id" });
+      }
     }
 
     return {

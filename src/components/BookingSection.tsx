@@ -5,6 +5,8 @@ import { Panel } from "@/components/Shell";
 import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { FieldError, focusFirstInvalid, inputClassName } from "@/components/form-fields";
 import { usePreferences } from "@/components/Preferences";
+import { displayName } from "@/lib/display-name";
+
 import { egp } from "@/data/clinic";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -262,7 +264,7 @@ export function BookingSection({
     setBooking(false);
     toast.success(t("تم تأكيد حجزك."));
     setBookedSummary(
-      `${t(type)} — ${doctor.name} — ${t(activeDay.weekday)} ${activeDay.date} — ${selectedSlot.time}`,
+      `${t(type)} — ${displayName(doctor.name, doctor.nameEn, language)} — ${t(activeDay.weekday)} ${activeDay.date} — ${selectedSlot.time}`,
     );
     setSelectedSlot(null);
     void busyQuery.refetch();
@@ -489,7 +491,7 @@ export function BookingSection({
                     onClick={() => chooseDoctor(d.id)}
                     className={choiceClass(doctorId === d.id)}
                   >
-                    <span className="font-semibold">{d.name}</span>
+                    <span className="font-semibold">{displayName(d.name, d.nameEn, language)}</span>
                     <span className="block text-sm text-muted-foreground">{t(d.specialty)}</span>
                     <span className="mt-1 block text-sm text-muted-foreground">
                       {d.schedule.length === 0
@@ -590,7 +592,7 @@ export function BookingSection({
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{t("الطبيب")}</dt>
-                  <dd className="font-medium">{doctor.name}</dd>
+                  <dd className="font-medium">{displayName(doctor.name, doctor.nameEn, language)}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{t("التاريخ")}</dt>

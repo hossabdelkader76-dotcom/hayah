@@ -97,12 +97,12 @@ export async function deletePatientFile(file: PatientFile): Promise<void> {
 
 // ---------- Users & roles (admin) ----------
 export type AppRoleValue = "admin" | "doctor" | "nurse" | "patient";
-export type UserRow = { id: string; name: string; phone: string | null; role: AppRoleValue | null };
+export type UserRow = { id: string; name: string; nameEn: string | null; phone: string | null; role: AppRoleValue | null };
 
 /** Joins profiles with user_roles. RLS lets only staff read profiles and only admins read every role. */
 export async function fetchUsers(): Promise<UserRow[]> {
   const [profiles, roles] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, phone").order("created_at", { ascending: false }),
+    supabase.from("profiles").select("*").order("created_at", { ascending: false }),
     supabase.from("user_roles").select("user_id, role"),
   ]);
   if (profiles.error) throw profiles.error;
@@ -111,6 +111,7 @@ export async function fetchUsers(): Promise<UserRow[]> {
   return (profiles.data ?? []).map((p) => ({
     id: p.id,
     name: p.full_name,
+    nameEn: p.full_name_en ?? null,
     phone: p.phone,
     role: roleOf.get(p.id) ?? null,
   }));

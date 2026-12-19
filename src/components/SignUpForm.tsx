@@ -49,6 +49,7 @@ export function SignUpForm() {
     const form = event.currentTarget;
     const formData = new FormData(form);
     const fullName = String(formData.get("fullName") ?? "").trim();
+    const fullNameEn = String(formData.get("fullNameEn") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim();
     const phone = String(formData.get("phone") ?? "").trim();
     const password = String(formData.get("password") ?? "");
@@ -79,6 +80,7 @@ export function SignUpForm() {
           emailRedirectTo: `${window.location.origin}/login`,
           data: {
             full_name: fullName,
+            full_name_en: fullNameEn || null,
             phone: phone || null,
             requested_role: "patient",
           },
@@ -130,6 +132,16 @@ export function SignUpForm() {
               className={inputClassName}
             />
             <FieldError id="sign-up-name-error" message={fieldErrors.fullName} />
+          </label>
+          <label className="space-y-1.5 text-sm font-medium">
+            {t("الاسم بالإنجليزية (اختياري)")}
+            <input
+              name="fullNameEn"
+              autoComplete="name"
+              dir="ltr"
+              placeholder="e.g. Yasmine Hassan"
+              className={`${inputClassName} text-start`}
+            />
           </label>
           <label className="space-y-1.5 text-sm font-medium">
             {t("البريد الإلكتروني")}

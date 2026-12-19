@@ -9,6 +9,8 @@ import { PatientSummary } from "@/components/PatientSummary";
 import { ScansPanel } from "@/components/ScansPanel";
 import { appointmentDate, appointmentTime, fetchDoctorData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
+import { displayName } from "@/lib/display-name";
+
 
 export const Route = createFileRoute("/doctor")({
   beforeLoad: () => requireRole("doctor"),
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/doctor")({
 });
 
 function DoctorPage() {
-  const { t } = usePreferences();
+  const { language, t } = usePreferences();
   const { session, role } = useAuth();
   const [docId, setDocId] = useState<string | null>(null);
   const [pid, setPid] = useState<string | null>(null);
@@ -47,13 +49,13 @@ function DoctorPage() {
       : (data?.patients ?? [])
     : [];
   const selected = mine.find((p) => p.id === pid) ?? mine[0];
-  const shown = mine.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = mine.filter((p) => `${p.name} ${p.nameEn ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
   const upcoming = (data?.appointments ?? []).filter((a) => a.doctorId === doc?.id && new Date(a.startsAt).getTime() >= Date.now()).length;
   const appointments = doc ? (data?.appointments.filter((a) => a.doctorId === doc.id) ?? []) : [];
 
   return (
     <Shell
-      title={doc ? doc.name : "واجهة الدكتور"}
+      title={doc ? displayName(doc.name, doc.nameEn, language) : "واجهة الدكتور"}
       subtitle={doc ? t(doc.specialty) : "مواعيد الطبيب وحالاته"}
     >
       {query.isPending ? (
@@ -74,7 +76,7 @@ function DoctorPage() {
           >
             {data.doctors.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.name}
+                {displayName(d.name, d.nameEn, language)}
               </option>
             ))}
           </select>
@@ -109,7 +111,7 @@ function DoctorPage() {
                   rows={appointments.map((a) => [
                     appointmentDate(a.startsAt),
                     appointmentTime(a.startsAt),
-                    a.patientName,
+                    displayName(a.patientName, a.patientNameEn, language),
                     t(a.type),
                   ])}
                 />
@@ -136,7 +138,7 @@ function DoctorPage() {
                       onClick={() => setPid(p.id)}
                       className={`rounded-full border px-4 py-1.5 text-sm ${selected?.id === p.id ? "bg-primary text-primary-foreground" : "bg-card"}`}
                     >
-                      {p.name}
+                      {displayName(p.name, p.nameEn, language)}
                     </button>
                   ))}
                   {shown.length === 0 && <span className="text-sm text-muted-foreground">{t("لا توجد نتائج مطابقة.")}</span>}

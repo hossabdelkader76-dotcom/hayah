@@ -10,6 +10,8 @@ import { Shell, Panel, Table, Pill } from "@/components/Shell";
 import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { appointmentTime, fetchNurseData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
+import { displayName } from "@/lib/display-name";
+
 
 export const Route = createFileRoute("/nurse")({
   beforeLoad: () => requireRole("nurse"),
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/nurse")({
 });
 
 function NursePage() {
-  const { t } = usePreferences();
+  const { language, t } = usePreferences();
   const { session, role } = useAuth();
   // Local checkbox overrides seeded from each task's DB `done` flag.
   const [doneOverrides, setDoneOverrides] = useState<Record<string, boolean>>({});
@@ -97,7 +99,7 @@ function NursePage() {
                         />
                         <span className="w-14 font-mono text-sm">{appointmentTime(task.dueAt)}</span>
                         <span className={done ? "line-through text-muted-foreground" : ""}>
-                          {task.task} — {task.patientName}
+                          {task.task} — {displayName(task.patientName, task.patientNameEn, language)}
                         </span>
                       </li>
                     );
@@ -117,7 +119,7 @@ function NursePage() {
                     <div key={p.id} className="rounded-2xl border bg-background p-4">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="font-bold">{p.name}</div>
+                          <div className="font-bold">{displayName(p.name, p.nameEn, language)}</div>
                           <div className="text-xs text-muted-foreground">{t("الغرفة")}: {p.room ?? missing}</div>
                         </div>
                         <Pill>{p.status}</Pill>
@@ -138,7 +140,7 @@ function NursePage() {
           <Panel title="فريق التمريض">
             <Table
               head={["الاسم", "الوردية", "القسم"]}
-              rows={data.nurses.map((n) => [n.name, t(n.shift), t(n.ward)])}
+              rows={data.nurses.map((n) => [displayName(n.name, n.nameEn, language), t(n.shift), t(n.ward)])}
             />
           </Panel>
         </>

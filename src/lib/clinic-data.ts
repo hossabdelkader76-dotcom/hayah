@@ -27,6 +27,7 @@ export type ScheduleSlot = { day: string; from: string; to: string };
 export type DoctorView = {
   id: string;
   name: string;
+  nameEn: string | null;
   specialty: string;
   phone: string | null;
   years: number;
@@ -42,6 +43,7 @@ export type PatientView = {
   id: string;
   userId: string | null;
   name: string;
+  nameEn: string | null;
   age: number | null;
   phone: string | null;
   bloodType: string | null;
@@ -49,6 +51,7 @@ export type PatientView = {
   pregnancyWeek: number | null;
   doctorId: string | null;
   doctorName: string | null;
+  doctorNameEn: string | null;
   room: string | null;
   allergies: string;
   history: string;
@@ -63,15 +66,17 @@ export type PatientView = {
   bills: BillView[];
 };
 
-export type NurseView = { id: string; name: string; shift: string; ward: string };
+export type NurseView = { id: string; name: string; nameEn: string | null; shift: string; ward: string };
 export type ServiceView = { id: string; name: string; price: number };
 
 export type AppointmentView = {
   id: string;
   patientId: string;
   patientName: string;
+  patientNameEn: string | null;
   doctorId: string | null;
   doctorName: string | null;
+  doctorNameEn: string | null;
   startsAt: string;
   type: string;
 };
@@ -80,6 +85,7 @@ export type NurseTaskView = {
   id: string;
   patientId: string;
   patientName: string;
+  patientNameEn: string | null;
   dueAt: string;
   task: string;
   done: boolean;
@@ -97,6 +103,7 @@ export function mapDoctor(row: DoctorRow, schedules: ScheduleRow[]): DoctorView 
   return {
     id: row.id,
     name: row.name,
+    nameEn: row.name_en ?? null,
     specialty: row.specialty,
     phone: row.phone,
     years: row.years,
@@ -113,12 +120,13 @@ export function mapDoctor(row: DoctorRow, schedules: ScheduleRow[]): DoctorView 
 export function mapPatient(
   row: PatientRow,
   bills: BillRow[],
-  doctors: Pick<DoctorRow, "id" | "name">[],
+  doctors: Pick<DoctorRow, "id" | "name" | "name_en">[],
 ): PatientView {
   return {
     id: row.id,
     userId: row.user_id,
     name: row.name,
+    nameEn: row.name_en ?? null,
     age: row.age,
     phone: row.phone,
     bloodType: row.blood_type,
@@ -126,6 +134,7 @@ export function mapPatient(
     pregnancyWeek: row.pregnancy_week,
     doctorId: row.doctor_id,
     doctorName: doctors.find((d) => d.id === row.doctor_id)?.name ?? null,
+    doctorNameEn: doctors.find((d) => d.id === row.doctor_id)?.name_en ?? null,
     room: row.room,
     allergies: row.allergies,
     history: row.history,
@@ -144,15 +153,17 @@ export const billDue = (bills: BillView[]) =>
 
 export function mapAppointment(
   row: AppointmentRow,
-  patients: Pick<PatientRow, "id" | "name">[],
-  doctors: Pick<DoctorRow, "id" | "name">[],
+  patients: Pick<PatientRow, "id" | "name" | "name_en">[],
+  doctors: Pick<DoctorRow, "id" | "name" | "name_en">[],
 ): AppointmentView {
   return {
     id: row.id,
     patientId: row.patient_id,
     patientName: patients.find((p) => p.id === row.patient_id)?.name ?? "-",
+    patientNameEn: patients.find((p) => p.id === row.patient_id)?.name_en ?? null,
     doctorId: row.doctor_id,
     doctorName: doctors.find((d) => d.id === row.doctor_id)?.name ?? null,
+    doctorNameEn: doctors.find((d) => d.id === row.doctor_id)?.name_en ?? null,
     startsAt: row.starts_at,
     type: row.type,
   };
@@ -204,7 +215,7 @@ export async function fetchAdminData(): Promise<AdminData> {
   const allBills = patientViews.flatMap((p) => p.bills);
   return {
     doctors: doctors.map((d) => mapDoctor(d, schedules)),
-    nurses: nurses.map((n) => ({ id: n.id, name: n.name, shift: n.shift, ward: n.ward })),
+    nurses: nurses.map((n) => ({ id: n.id, name: n.name, nameEn: n.name_en ?? null, shift: n.shift, ward: n.ward })),
     services: services.map((s) => ({ id: s.id, name: s.name, price: Number(s.price) || 0 })),
     patients: patientViews,
     revenue: billTotal(allBills),
@@ -311,11 +322,12 @@ export async function fetchNurseData(): Promise<NurseData> {
     selectAll("doctors", "created_at"),
   ]);
   return {
-    nurses: nurses.map((n) => ({ id: n.id, name: n.name, shift: n.shift, ward: n.ward })),
+    nurses: nurses.map((n) => ({ id: n.id, name: n.name, nameEn: n.name_en ?? null, shift: n.shift, ward: n.ward })),
     tasks: tasks.map((task) => ({
       id: task.id,
       patientId: task.patient_id,
       patientName: patients.find((p) => p.id === task.patient_id)?.name ?? "-",
+      patientNameEn: patients.find((p) => p.id === task.patient_id)?.name_en ?? null,
       dueAt: task.due_at,
       task: task.task,
       done: task.done,

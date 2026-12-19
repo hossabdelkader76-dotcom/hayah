@@ -11,6 +11,8 @@ import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { egp } from "@/data/clinic";
 import { billDue, billTotal, fetchAdminData } from "@/lib/clinic-data";
 import { usePreferences } from "@/components/Preferences";
+import { displayName } from "@/lib/display-name";
+
 import { createStaffAccount, type CreateStaffResult, type StaffRole } from "@/lib/staff.functions";
 
 export const Route = createFileRoute("/admin")({
@@ -68,6 +70,7 @@ function StaffAccountPanel() {
   const mutation = useMutation({
     mutationFn: (input: {
       fullName: string;
+      fullNameEn?: string;
       email: string;
       phone: string;
       role: StaffRole;
@@ -99,6 +102,7 @@ function StaffAccountPanel() {
           setResult(null);
           mutation.mutate({
             fullName: String(fd.get("fullName") ?? ""),
+            fullNameEn: String(fd.get("fullNameEn") ?? ""),
             email: String(fd.get("email") ?? ""),
             phone: String(fd.get("phone") ?? ""),
             role: String(fd.get("role")) as StaffRole,
@@ -108,6 +112,7 @@ function StaffAccountPanel() {
         }}
       >
         <input name="fullName" required placeholder={t("الاسم الكامل")} aria-label={t("الاسم الكامل")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
+        <input name="fullNameEn" dir="ltr" placeholder={t("الاسم بالإنجليزية (اختياري)")} aria-label={t("الاسم بالإنجليزية (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
         <input name="email" type="email" required dir="ltr" placeholder="name@example.com" aria-label={t("البريد الإلكتروني")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
         <input name="phone" dir="ltr" inputMode="numeric" maxLength={11} placeholder="01012345678" aria-label={t("رقم الهاتف (اختياري)")} className="rounded-xl border bg-background px-4 py-2.5 text-sm" />
         <select name="role" aria-label={t("الدور")} className="rounded-xl border bg-background px-4 py-2.5 text-sm">
@@ -210,7 +215,7 @@ function Admin() {
     [data, t],
   );
   const casesData = useMemo(
-    () => (data ? data.doctors.map((d) => ({ name: d.name, cases: d.cases })) : []),
+    () => (data ? data.doctors.map((d) => ({ name: displayName(d.name, d.nameEn, language), cases: d.cases })) : []),
     [data, t],
   );
   const statusData = useMemo(() => {
@@ -224,7 +229,7 @@ function Admin() {
     const q = search.trim().toLowerCase();
     if (!q) return data.patients;
     return data.patients.filter((p) =>
-      `${p.name} ${p.doctorName ?? ""}`.toLowerCase().includes(q),
+      `${p.name} ${p.nameEn ?? ""} ${p.doctorName ?? ""} ${p.doctorNameEn ?? ""}`.toLowerCase().includes(q),
     );
   }, [data, search, t]);
 
@@ -317,7 +322,7 @@ function Admin() {
                 "الهاتف",
               ]}
               rows={data.doctors.map((d) => [
-                <b key="n">{d.name}</b>,
+                <b key="n">{displayName(d.name, d.nameEn, language)}</b>,
                 t(d.specialty),
                 `${d.years} ${t("سنة")}`,
                 d.cases,
@@ -349,7 +354,7 @@ function Admin() {
             <Panel title="التمريض">
               <Table
                 head={["الاسم", "الوردية", "القسم"]}
-                rows={data.nurses.map((n) => [n.name, t(n.shift), t(n.ward)])}
+                rows={data.nurses.map((n) => [displayName(n.name, n.nameEn, language), t(n.shift), t(n.ward)])}
               />
             </Panel>
           </div>
@@ -371,7 +376,7 @@ function Admin() {
                   return (
                     <li key={u.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <div>
-                        <div className="font-semibold" dir="auto">{u.name}{self && <span className="ms-2 text-xs text-primary">({t("حسابك")})</span>}</div>
+                        <div className="font-semibold" dir="auto">{displayName(u.name, u.nameEn, language)}{self && <span className="ms-2 text-xs text-primary">({t("حسابك")})</span>}</div>
                         {u.phone && <div className="text-xs text-muted-foreground" dir="ltr">{u.phone}</div>}
                       </div>
                       <select
@@ -442,10 +447,10 @@ function Admin() {
               <Table
                 head={["الاسم", "السن", "الحالة", "الطبيب", "الغرفة", "الفاتورة", "المتبقي"]}
                 rows={filteredPatients.map((p) => [
-                  <b key="n">{p.name}</b>,
+                  <b key="n">{displayName(p.name, p.nameEn, language)}</b>,
                   p.age ?? t("غير مسجل"),
                   <Pill key="s">{p.status}</Pill>,
-                  p.doctorName ? p.doctorName : t("لا يوجد طبيب معيّن بعد"),
+                  p.doctorName ? displayName(p.doctorName, p.doctorNameEn, language) : t("لا يوجد طبيب معيّن بعد"),
                   p.room ?? t("غير مسجل"),
                   egp(billTotal(p.bills), language),
                   egp(billDue(p.bills), language),
