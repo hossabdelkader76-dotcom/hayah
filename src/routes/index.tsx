@@ -15,6 +15,7 @@ import { ContactSection } from "@/components/ContactSection";
 import { PreferencesBar, usePreferences } from "@/components/Preferences";
 
 import { Brand, BrandFooter } from "@/components/Brand";
+import { Reveal, AnimatedCounter, FloatingShapes } from "@/components/Motion";
 import { roleHome, useAuth } from "@/lib/auth";
 
 type HomeNotice = "sign-in-required" | "role-pending";
@@ -196,10 +197,11 @@ function Index() {
         )}
 
         {/* Hero */}
-        <section className="mt-14 grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+        <section className="relative mt-14 grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+          <FloatingShapes />
           <div className="hero-rise">
             <p className="text-sm font-semibold text-primary">{t("قسم النساء والتوليد")}</p>
-            <h1 className="mt-2 font-display text-5xl font-bold leading-[1.12] text-foreground sm:text-7xl">
+            <h1 className="gradient-text mt-2 font-display text-5xl font-bold leading-[1.12] sm:text-7xl">
               {t("رعاية تبدأ من الحياة")}
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">
@@ -227,22 +229,22 @@ function Index() {
           </div>
 
           <div
-            className="hero-rise relative mx-auto w-full max-w-sm"
+            className="hero-rise motion-img-wrap relative mx-auto w-full max-w-sm"
             style={{ animationDelay: "120ms" }}
           >
             <img
               src="/images/hero-mother.svg"
               alt={t("أم حامل تحتضن بطنها — رسم توضيحي")}
-              className="w-full rounded-[2rem] border bg-card shadow-soft"
+              className="motion-img w-full rounded-[2rem] border bg-card shadow-soft"
             />
-            <div className="absolute -start-4 bottom-4 flex items-center gap-3 rounded-2xl bg-card p-3 pe-5 shadow-soft">
+            <div className="float-badge absolute -start-4 bottom-4 flex items-center gap-3 rounded-2xl bg-card p-3 pe-5 shadow-soft">
               <CalendarCheck className="size-10 rounded-xl bg-secondary p-2.5 text-primary" />
               <div>
                 <div className="text-[11px] text-muted-foreground">{t("موعدك القادم")}</div>
                 <div className="text-sm font-bold">{t("متابعة حمل")} · 10:00</div>
               </div>
             </div>
-            <div className="absolute -end-3 top-20 rounded-2xl bg-card px-4 py-3 shadow-soft">
+            <div className="float-badge-2 absolute -end-3 top-20 rounded-2xl bg-card px-4 py-3 shadow-soft">
               <div className="text-[11px] text-muted-foreground">{t("أسبوع الحمل")}</div>
               <div className="font-display text-2xl font-bold text-primary">
                 32<span className="text-sm text-muted-foreground"> / 40</span>
@@ -251,36 +253,54 @@ function Index() {
           </div>
         </section>
 
+
+        {/* Animated stats */}
+        <Reveal className="mt-20">
+          <div className="grid grid-cols-2 gap-4 rounded-[2rem] border bg-card/80 p-6 shadow-soft backdrop-blur md:grid-cols-4">
+            {[
+              { v: 6, suffix: "", ar: "مجالات رعاية", en: "Care areas" },
+              { v: 40, suffix: "", ar: "أسبوع متابعة حمل", en: "Weeks of tracking" },
+              { v: 24, suffix: "/7", ar: "طوارئ ولادة", en: "Birth emergencies" },
+              { v: doctors.length, suffix: "", ar: "أطباء القسم", en: "Department doctors" },
+            ].map((st) => (
+              <div key={st.en} className="text-center">
+                <div className="font-display text-4xl font-bold text-primary"><AnimatedCounter value={st.v} suffix={st.suffix} /></div>
+                <div className="mt-1 text-sm text-muted-foreground">{language === "ar" ? st.ar : st.en}</div>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+
         {/* Care areas */}
-        <section className="mt-24">
-          <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("رعايتنا لكِ")}</h2>
+        <Reveal><section className="mt-24">
+                    <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("رعايتنا لكِ")}</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {careAreas.map(({ icon: Icon, title, desc }) => (
               <article
                 key={title}
-                className="hover-grow rounded-3xl border bg-card p-6 shadow-soft"
+                className="motion-card hover-grow rounded-3xl border bg-card p-6 shadow-soft"
               >
-                <Icon className="size-11 rounded-full bg-secondary p-3 text-primary" />
+                <Icon className="motion-icon size-11 rounded-full bg-secondary p-3 text-primary" />
                 <h3 className="mt-4 font-display text-xl font-bold">{t(title)}</h3>
                 <p className="mt-2 leading-relaxed text-muted-foreground">{t(desc)}</p>
               </article>
             ))}
           </div>
-        </section>
+        </section></Reveal>
 
         {/* How it works */}
-        <section className="mt-24">
-          <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("إزاي تبدئي؟")}</h2>
+        <Reveal><section className="mt-24">
+                    <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("إزاي تبدئي؟")}</h2>
           <ol className="mt-8 grid gap-4 md:grid-cols-3">
             {steps.map((step, i) => (
-              <li key={step.title} className="rounded-3xl bg-secondary/70 p-6">
+              <li key={step.title} className="motion-card rounded-3xl bg-secondary/70 p-6">
                 <span className="font-display text-4xl font-bold text-primary">{i + 1}</span>
                 <h3 className="mt-3 text-lg font-bold">{t(step.title)}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t(step.desc)}</p>
               </li>
             ))}
           </ol>
-        </section>
+        </section></Reveal>
 
         {/* Services & prices preview */}
         <section className="mt-24 grid gap-10 lg:grid-cols-2">
@@ -298,7 +318,7 @@ function Index() {
           </div>
           <ul className="divide-y rounded-3xl border bg-card px-6 py-2 shadow-soft">
             {services.slice(0, 6).map((s) => (
-              <li key={s.name} className="flex items-center justify-between py-3.5 text-sm">
+              <li key={s.name} className="price-row flex items-center justify-between px-2 py-3.5 text-sm">
                 <span className="font-medium">{t(s.name)}</span>
                 <b className="text-primary">{egp(s.price, language)}</b>
               </li>
@@ -312,8 +332,8 @@ function Index() {
           <h2 className="font-display text-3xl font-bold sm:text-4xl">{language === "ar" ? "أطباء القسم" : "Our doctors"}</h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {doctors.map((d) => (
-              <article key={d.id} className="hover-grow rounded-3xl border bg-card p-6 text-center shadow-soft">
-                <span className="mx-auto grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-primary">{(language === "ar" ? d.name : d.nameEn).replace(/^د\.\s*|^Dr\.\s*/, "").charAt(0)}</span>
+              <article key={d.id} className="motion-card hover-grow rounded-3xl border bg-card p-6 text-center shadow-soft">
+                <span className="motion-icon mx-auto grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-primary">{(language === "ar" ? d.name : d.nameEn).replace(/^د\.\s*|^Dr\.\s*/, "").charAt(0)}</span>
                 <h3 className="mt-4 font-display text-xl font-bold">{language === "ar" ? d.name : d.nameEn}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{language === "ar" ? "استشاري النساء والتوليد" : "Obstetrics & gynecology consultant"}</p>
               </article>
@@ -324,19 +344,23 @@ function Index() {
         {/* Testimonials */}
         <section className="mt-24">
           <h2 className="font-display text-3xl font-bold sm:text-4xl">{language === "ar" ? "مريضاتنا بيقولوا إيه؟" : "What our patients say"}</h2>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {[
+          <div className="marquee mt-8"><div className="marquee-track">
+            {[...[
               { ar: "المتابعة أسبوع بأسبوع طمنتني جداً، وكل أشعتي وتقاريري في مكان واحد.", en: "Week-by-week follow-up reassured me, and all my scans are in one place.", nameAr: "أم يوسف", nameEn: "Youssef's mother" },
               { ar: "الحجز سهل والسعر واضح من الأول، مفيش مفاجآت.", en: "Booking is easy and the price is clear from the start.", nameAr: "سارة م.", nameEn: "Sara M." },
               { ar: "الدكتورة شرحت لي كل خطوة قبل الولادة، وحسيت إني في أمان.", en: "The doctor explained every step before birth; I felt safe.", nameAr: "نورهان ع.", nameEn: "Nourhan A." },
-            ].map((q) => (
-              <figure key={q.nameEn} className="rounded-3xl bg-secondary/70 p-6">
-                <div className="text-primary" aria-label="5/5">★★★★★</div>
+            ], ...[
+              { ar: "المتابعة أسبوع بأسبوع طمنتني جداً، وكل أشعتي وتقاريري في مكان واحد.", en: "Week-by-week follow-up reassured me, and all my scans are in one place.", nameAr: "أم يوسف", nameEn: "Youssef's mother 2" },
+              { ar: "الحجز سهل والسعر واضح من الأول، مفيش مفاجآت.", en: "Booking is easy and the price is clear from the start.", nameAr: "سارة م.", nameEn: "Sara M. 2" },
+              { ar: "الدكتورة شرحت لي كل خطوة قبل الولادة، وحسيت إني في أمان.", en: "The doctor explained every step before birth; I felt safe.", nameAr: "نورهان ع.", nameEn: "Nourhan A. 2" },
+            ]].map((q) => (
+              <figure key={q.nameEn} className="motion-card w-80 shrink-0 rounded-3xl bg-secondary/70 p-6 sm:w-96">
+                <div className="star-pop text-primary" aria-label="5/5">★★★★★</div>
                 <blockquote className="mt-3 leading-relaxed">{language === "ar" ? q.ar : q.en}</blockquote>
                 <figcaption className="mt-3 text-sm font-semibold text-muted-foreground">{language === "ar" ? q.nameAr : q.nameEn}</figcaption>
               </figure>
             ))}
-          </div>
+          </div></div>
         </section>
 
         {/* FAQ */}
@@ -349,7 +373,7 @@ function Index() {
               { qAr: "إيه أعمل في حالة طوارئ؟", qEn: "What do I do in an emergency?", aAr: "دوسي زرار «طوارئ الحمل» تحت الشاشة، هتلاقي علامات الخطر ورقم الاتصال. طوارئ الولادة شغالة 24 ساعة.", aEn: "Tap the pregnancy-emergency button for red flags and our number. Birth emergencies are 24 hours." },
               { qAr: "هل أشعتي وتقاريري خاصة؟", qEn: "Are my scans and reports private?", aAr: "أيوه، ملفك خاص بيكِ وبالفريق الطبي المعالج بس.", aEn: "Yes, your file is visible only to you and your treating team." },
             ].map((f) => (
-              <details key={f.qEn} className="group rounded-2xl border bg-card p-5 shadow-soft">
+              <details key={f.qEn} className="motion-card group rounded-2xl border bg-card p-5 shadow-soft">
                 <summary className="cursor-pointer font-semibold">{language === "ar" ? f.qAr : f.qEn}</summary>
                 <p className="mt-2 leading-relaxed text-muted-foreground">{language === "ar" ? f.aAr : f.aEn}</p>
               </details>
@@ -361,9 +385,9 @@ function Index() {
         <section className="mt-24">
           <Link
             to="/library"
-            className="group grid items-center gap-6 rounded-[2rem] border bg-card p-6 shadow-soft transition-colors hover:bg-secondary/60 sm:p-10 lg:grid-cols-[auto_1fr_auto]"
+            className="motion-card group grid items-center gap-6 rounded-[2rem] border bg-card p-6 shadow-soft transition-colors hover:bg-secondary/60 sm:p-10 lg:grid-cols-[auto_1fr_auto]"
           >
-            <BookOpen className="size-14 rounded-full bg-secondary p-4 text-primary" />
+            <BookOpen className="motion-icon size-14 rounded-full bg-secondary p-4 text-primary" />
             <span>
               <span className="block font-display text-2xl font-bold">{t("المكتبة التوعوية")}</span>
               <span className="mt-1 block text-muted-foreground">

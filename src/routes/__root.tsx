@@ -190,17 +190,35 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function ScrollProgress() {
+  const [scale, setScale] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScale(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return <div aria-hidden="true" className="scroll-progress" style={{ transform: `scaleX(${scale})` }} />;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
         <AuthProvider>
           <RouteProgress />
+          <ScrollProgress />
           {/* Required: nested routes render here. Removing <Outlet />
           <GlobalExtras /> breaks all child routes. */}
-          <Outlet />
+          <div key={pathname} className="page-enter">
+            <Outlet />
+          </div>
           <Toaster richColors closeButton position="top-center" />
         </AuthProvider>
       </PreferencesProvider>
