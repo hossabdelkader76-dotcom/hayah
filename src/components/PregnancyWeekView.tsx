@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Apple, Baby, Banana, Cherry, Citrus, HeartPulse, ListChecks, type LucideIcon } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Baby, HeartPulse, ListChecks } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
 
 type WeekInfo = {
@@ -8,14 +8,12 @@ type WeekInfo = {
   baby: string;
   you: string;
   next: string;
-  icon: LucideIcon;
 };
 
 const WEEK_INFO: WeekInfo[] = [
   {
     until: 7,
     size: "حبة توت صغيرة",
-    icon: Cherry,
     baby: "القلب يبدأ في النبض والأعضاء الأساسية تتكوّن.",
     you: "قد تشعرين بغثيان وتعب وحساسية للروائح.",
     next: "احجزي أول زيارة متابعة وابدئي حمض الفوليك.",
@@ -23,7 +21,6 @@ const WEEK_INFO: WeekInfo[] = [
   {
     until: 11,
     size: "حبة ليمون صغيرة",
-    icon: Citrus,
     baby: "الأصابع والأطراف تتشكّل ويتحرك الجنين حركات صغيرة.",
     you: "الغثيان قد يزيد، ويفضّل وجبات صغيرة متكررة.",
     next: "سونار وفحوصات الثلث الأول حسب خطة طبيبك.",
@@ -31,7 +28,6 @@ const WEEK_INFO: WeekInfo[] = [
   {
     until: 15,
     size: "تفاحة",
-    icon: Apple,
     baby: "الملامح توضح أكثر ويبدأ الجنين في البلع والحركة.",
     you: "الطاقة تتحسّن غالباً ويقل الغثيان تدريجياً.",
     next: "متابعة دورية وفحوصات الثلث الثاني.",
@@ -39,7 +35,6 @@ const WEEK_INFO: WeekInfo[] = [
   {
     until: 19,
     size: "ثمرة أفوكادو",
-    icon: Citrus,
     baby: "السمع يتطوّر والعضلات والعظام تقوى.",
     you: "قد تبدئين الإحساس بحركات خفيفة تشبه الرفرفة.",
     next: "سونار تفصيلي في منتصف الحمل حسب الموعد.",
@@ -47,7 +42,6 @@ const WEEK_INFO: WeekInfo[] = [
   {
     until: 23,
     size: "موزة",
-    icon: Banana,
     baby: "الجلد يتكوّن والجنين يستجيب للأصوات حوله.",
     you: "البطن يظهر بوضوح وقد تشعرين بشدّ في الظهر.",
     next: "فحص سكّر الحمل ومتابعة ضغط الدم.",
@@ -55,7 +49,6 @@ const WEEK_INFO: WeekInfo[] = [
   {
     until: 27,
     size: "رأس قرنبيط",
-    icon: Apple,
     baby: "العينان تبدآن في التفتّح والرئتان تتطوّران.",
     you: "الحركات تصبح أوضح، وانتبهي لآلام الظهر والتورّم.",
     next: "متابعة نمو الجنين وفحوصات الدم المطلوبة.",
@@ -63,7 +56,6 @@ const WEEK_INFO: WeekInfo[] = [
   {
     until: 31,
     size: "باذنجانة",
-    icon: Citrus,
     baby: "العينان تفتحان ويزداد الوزن بسرعة.",
     you: "النوم قد يصبح أصعب وقد تشعرين بضيق نفس خفيف.",
     next: "زيارات كل أسبوعين، ولاحظي حركة الجنين كل يوم.",
@@ -71,7 +63,6 @@ const WEEK_INFO: WeekInfo[] = [
   {
     until: 35,
     size: "جوزة هند",
-    icon: Apple,
     baby: "الجهاز العصبي والرئتان يواصلان النضج.",
     you: "ضغط أكبر على الحوض والمثانة مع نمو الجنين.",
     next: "ناقشي خطة الولادة وعلامات بدء المخاض.",
@@ -79,7 +70,6 @@ const WEEK_INFO: WeekInfo[] = [
   {
     until: 40,
     size: "بطيخة صغيرة",
-    icon: Citrus,
     baby: "الجنين يستعد للولادة وينزل أكثر في الحوض.",
     you: "انقباضات متقطعة وتعب، وراحة قدر الإمكان.",
     next: "متابعة أسبوعية حتى الولادة، وتوجّهي للطوارئ مع أي علامة مقلقة.",
@@ -92,6 +82,130 @@ function infoForWeek(week: number) {
 
 function trimester(week: number) {
   return week <= 13 ? "الثلث الأول" : week <= 27 ? "الثلث الثاني" : "الثلث الثالث";
+}
+
+/** Ultrasound-style fetus silhouette. Posture stages cross-fade and the
+ *  whole figure grows continuously as the week slider moves (4–40):
+ *  embryo → early fetus → mid-pregnancy → curled → head-down near term. */
+function stageOpacity(week: number, from: number, to: number) {
+  const fade = 3;
+  if (week < from - fade || week > to + fade) return 0;
+  if (week < from) return (week - (from - fade)) / fade;
+  if (week > to) return 1 - (week - to) / fade;
+  return 1;
+}
+
+const SPECKLES = Array.from({ length: 90 }, (_, i) => {
+  const a = (i * 137.5 * Math.PI) / 180;
+  const r = 8 + ((i * 53) % 66);
+  return { x: 100 + r * Math.cos(a), y: 100 + r * Math.sin(a), o: 0.05 + ((i * 29) % 10) / 60 };
+});
+
+function FetusUltrasound({ week }: { week: number }) {
+  const growth = (week - 4) / 36;
+  const scale = 0.42 + growth * 0.66;
+  const skin = "#ece4da";
+  const shade = "#b9aa9c";
+  const dark = "#241d2e";
+  const limb = { fill: "none", stroke: skin, strokeLinecap: "round" as const };
+  const stages: { from: number; to: number; node: ReactNode }[] = [
+    {
+      from: 4, to: 7,
+      node: (<g>
+        <circle cx="128" cy="116" r="13" fill="none" stroke={shade} strokeWidth="3" opacity="0.8" />
+        <path d="M104 104 Q126 118 122 134" {...limb} strokeWidth="7" opacity="0.9" />
+        <ellipse cx="90" cy="94" rx="24" ry="15" fill={skin} transform="rotate(-32 90 94)" />
+        <ellipse cx="82" cy="88" rx="11" ry="8" fill={shade} opacity="0.55" transform="rotate(-32 82 88)" />
+        <circle cx="76" cy="86" r="2.6" fill={dark} />
+      </g>),
+    },
+    {
+      from: 8, to: 13,
+      node: (<g>
+        <path d="M92 96 Q122 108 118 140 Q116 154 102 156" {...limb} strokeWidth="24" />
+        <path d="M104 116 Q122 124 128 138" {...limb} strokeWidth="9" />
+        <path d="M106 140 Q122 148 134 144" {...limb} strokeWidth="9" />
+        <circle cx="76" cy="76" r="27" fill={skin} />
+        <ellipse cx="68" cy="68" rx="13" ry="10" fill={shade} opacity="0.45" />
+        <circle cx="66" cy="78" r="3" fill={dark} />
+        <path d="M58 92 Q66 97 74 94" fill="none" stroke={shade} strokeWidth="2.5" strokeLinecap="round" />
+      </g>),
+    },
+    {
+      from: 14, to: 23,
+      node: (<g>
+        <path d="M90 92 Q126 102 124 136 Q122 158 98 160" {...limb} strokeWidth="30" />
+        <ellipse cx="108" cy="128" rx="17" ry="21" fill={shade} opacity="0.35" transform="rotate(-18 108 128)" />
+        <path d="M100 108 Q84 118 82 134" {...limb} strokeWidth="11" />
+        <path d="M108 150 Q128 160 142 150" {...limb} strokeWidth="12" />
+        <path d="M142 150 Q150 138 146 126" {...limb} strokeWidth="10" />
+        <circle cx="72" cy="70" r="28" fill={skin} />
+        <ellipse cx="63" cy="61" rx="14" ry="10" fill={shade} opacity="0.45" />
+        <circle cx="61" cy="72" r="3.2" fill={dark} />
+        <path d="M52 86 Q60 91 68 88" fill="none" stroke={shade} strokeWidth="2.5" strokeLinecap="round" />
+        <ellipse cx="82" cy="76" rx="5" ry="7" fill={shade} opacity="0.6" />
+      </g>),
+    },
+    {
+      from: 24, to: 33,
+      node: (<g>
+        <path d="M88 96 Q132 92 140 126 Q146 156 112 164 Q88 168 78 150" {...limb} strokeWidth="34" />
+        <ellipse cx="112" cy="132" rx="19" ry="23" fill={shade} opacity="0.35" transform="rotate(-24 112 132)" />
+        <path d="M96 112 Q80 122 80 138" {...limb} strokeWidth="12" />
+        <path d="M104 154 Q124 140 142 146" {...limb} strokeWidth="14" />
+        <path d="M142 146 Q154 132 148 116" {...limb} strokeWidth="11" />
+        <circle cx="66" cy="82" r="30" fill={skin} />
+        <ellipse cx="56" cy="72" rx="15" ry="11" fill={shade} opacity="0.45" />
+        <path d="M50 84 Q56 88 62 85" fill="none" stroke={dark} strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M48 98 Q56 103 64 100" fill="none" stroke={shade} strokeWidth="2.5" strokeLinecap="round" />
+        <ellipse cx="78" cy="88" rx="5.5" ry="7.5" fill={shade} opacity="0.6" />
+      </g>),
+    },
+    {
+      from: 34, to: 40,
+      node: (<g>
+        <path d="M96 116 Q138 108 140 76 Q141 48 112 42 Q88 38 78 56" {...limb} strokeWidth="34" />
+        <ellipse cx="114" cy="82" rx="19" ry="23" fill={shade} opacity="0.35" transform="rotate(20 114 82)" />
+        <path d="M98 102 Q82 96 76 82" {...limb} strokeWidth="12" />
+        <path d="M104 52 Q124 64 142 56" {...limb} strokeWidth="14" />
+        <path d="M142 56 Q154 68 150 84" {...limb} strokeWidth="11" />
+        <circle cx="76" cy="132" r="31" fill={skin} />
+        <ellipse cx="66" cy="122" rx="15" ry="11" fill={shade} opacity="0.45" />
+        <path d="M58 134 Q64 138 70 135" fill="none" stroke={dark} strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M56 148 Q64 153 72 150" fill="none" stroke={shade} strokeWidth="2.5" strokeLinecap="round" />
+        <ellipse cx="88" cy="138" rx="5.5" ry="7.5" fill={shade} opacity="0.6" />
+      </g>),
+    },
+  ];
+  return (
+    <svg viewBox="0 0 200 200" className="absolute inset-0 size-full" aria-hidden>
+      <defs>
+        <radialGradient id="us-screen" cx="0.5" cy="0.42" r="0.72">
+          <stop offset="0" stopColor="#3a2f47" />
+          <stop offset="0.65" stopColor="#241d31" />
+          <stop offset="1" stopColor="#14101d" />
+        </radialGradient>
+        <clipPath id="us-clip"><circle cx="100" cy="100" r="75" /></clipPath>
+      </defs>
+      <circle cx="100" cy="100" r="75" fill="url(#us-screen)" />
+      <g clipPath="url(#us-clip)">
+        {SPECKLES.map((s, i) => (
+          <circle key={i} cx={s.x} cy={s.y} r="1.1" fill="#fff" opacity={s.o} />
+        ))}
+        {[58, 74].map((r) => (
+          <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#fff" strokeWidth="0.7" opacity="0.07" />
+        ))}
+        <path d="M118 138 Q150 150 168 128" fill="none" stroke={shade} strokeWidth="3.5" strokeDasharray="5 4" strokeLinecap="round" opacity="0.75" />
+        <g style={{ transform: `translate(100px,100px) scale(${scale}) translate(-100px,-100px)`, transition: "transform 300ms ease" }}>
+          {stages.map((st) => (
+            <g key={st.from} opacity={stageOpacity(week, st.from, st.to)} style={{ transition: "opacity 300ms ease" }}>
+              {st.node}
+            </g>
+          ))}
+        </g>
+      </g>
+    </svg>
+  );
 }
 
 /**
@@ -110,11 +224,6 @@ export function PregnancyWeekView({ initialWeek }: { initialWeek?: number | null
   }, [start]);
 
   const info = infoForWeek(week);
-  const SizeIcon = info.icon;
-  // Visual grows with the week: tiny core early on, full circle near term.
-  const growth = (week - 4) / 36;
-  const coreR = 26 + growth * 44;
-  const iconSize = Math.round(22 + growth * 54);
   const R = 84;
   const C = 2 * Math.PI * R;
 
@@ -138,10 +247,6 @@ export function PregnancyWeekView({ initialWeek }: { initialWeek?: number | null
                   <stop offset="0" stopColor="var(--primary)" />
                   <stop offset="1" stopColor="var(--rose)" />
                 </linearGradient>
-                <radialGradient id="pregnancy-week-core" cx="0.5" cy="0.45" r="0.65">
-                  <stop offset="0" stopColor="var(--rose)" />
-                  <stop offset="1" stopColor="var(--primary)" />
-                </radialGradient>
               </defs>
               <circle cx="100" cy="100" r={R} fill="none" stroke="var(--muted)" strokeWidth="7" />
               <circle
@@ -155,20 +260,11 @@ export function PregnancyWeekView({ initialWeek }: { initialWeek?: number | null
                 strokeDasharray={C}
                 strokeDashoffset={C * (1 - week / 40)}
               />
-              <circle cx="100" cy="100" r={coreR} fill="url(#pregnancy-week-core)" opacity="0.85" style={{ transition: "r 300ms ease" }} />
             </svg>
-            <div className="absolute inset-0 grid place-items-center">
-              <div className="flex flex-col items-center gap-1">
-              <SizeIcon
-                aria-hidden
-                className="text-primary-foreground drop-shadow"
-                style={{ width: iconSize, height: iconSize, transition: "width 300ms ease, height 300ms ease" }}
-              />
-              <div className="rounded-2xl bg-card px-5 py-2 shadow-soft">
-                <div className="text-[11px] font-medium text-muted-foreground">{t("الأسبوع")}</div>
-                <div className="font-display text-4xl font-bold leading-none text-foreground">{week}</div>
-              </div>
-            </div>
+            <FetusUltrasound week={week} />
+            <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-2xl bg-card px-5 py-2 shadow-soft">
+              <div className="text-[11px] font-medium text-muted-foreground">{t("الأسبوع")}</div>
+              <div className="font-display text-4xl font-bold leading-none text-foreground">{week}</div>
             </div>
           </div>
 
