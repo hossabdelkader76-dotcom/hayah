@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { requireRole, useAuth } from "@/lib/auth";
 import { useState } from "react";
@@ -91,6 +91,10 @@ function DoctorPage() {
             <Stat label="مريضات حالياً" value={mine.length} />
             <Stat label="مواعيد قادمة" value={upcoming} />
           </div>
+          <Panel title="مقالات المكتبة">
+            <p className="text-sm text-muted-foreground">{language === "ar" ? "ضيف مقال جديد أو راجع مقالات زمايلك واقبلها للنشر. مقالك ما بيتنشرش غير لما دكتور تاني يقبله." : "Add an article or review colleagues' articles. Yours is published only after another doctor accepts it."}</p>
+            <Link to="/library-admin" className="mt-3 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">{language === "ar" ? "إضافة ومراجعة المقالات" : "Add & review articles"}</Link>
+          </Panel>
           {!isAdmin && (
             <Panel title="تعديل التخصص">
               <SpecialtyEditor doctorId={doc.id} specialty={doc.specialty} specialtyEn={doc.specialtyEn} />

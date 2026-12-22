@@ -78,6 +78,16 @@ const careAreas = [
     desc: "تقييم كامل لأسباب تأخر الحمل وخطة علاج مناسبة لحالتك خطوة بخطوة.",
   },
   {
+    icon: Baby,
+    title: "سونار 3D و4D",
+    desc: "سونار تشوهات ومتابعة نمو الجنين، وصور 4D تشوفي بيها ملامح البيبي.",
+  },
+  {
+    icon: HeartPulse,
+    title: "الحمل الخطر والعناية بعد الولادة",
+    desc: "متابعة خاصة للضغط والسكري والحمل الخطر، ودعم كامل بعد الولادة والرضاعة.",
+  },
+  {
     icon: ShieldCheck,
     title: "الفحص الدوري والوقاية",
     desc: "مسحة عنق الرحم، فحص الثدي، ومتابعة ما بعد الولادة وانقطاع الطمث.",
@@ -294,6 +304,57 @@ function Index() {
               </li>
             ))}
           </ul>
+        </section>
+
+        
+        {/* Doctors */}
+        <section className="mt-24">
+          <h2 className="font-display text-3xl font-bold sm:text-4xl">{language === "ar" ? "أطباء القسم" : "Our doctors"}</h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {doctors.map((d) => (
+              <article key={d.id} className="hover-grow rounded-3xl border bg-card p-6 text-center shadow-soft">
+                <span className="mx-auto grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-primary">{(language === "ar" ? d.name : d.nameEn).replace(/^د\.\s*|^Dr\.\s*/, "").charAt(0)}</span>
+                <h3 className="mt-4 font-display text-xl font-bold">{language === "ar" ? d.name : d.nameEn}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{language === "ar" ? "استشاري النساء والتوليد" : "Obstetrics & gynecology consultant"}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Testimonials */}
+        <section className="mt-24">
+          <h2 className="font-display text-3xl font-bold sm:text-4xl">{language === "ar" ? "مريضاتنا بيقولوا إيه؟" : "What our patients say"}</h2>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              { ar: "المتابعة أسبوع بأسبوع طمنتني جداً، وكل أشعتي وتقاريري في مكان واحد.", en: "Week-by-week follow-up reassured me, and all my scans are in one place.", nameAr: "أم يوسف", nameEn: "Youssef's mother" },
+              { ar: "الحجز سهل والسعر واضح من الأول، مفيش مفاجآت.", en: "Booking is easy and the price is clear from the start.", nameAr: "سارة م.", nameEn: "Sara M." },
+              { ar: "الدكتورة شرحت لي كل خطوة قبل الولادة، وحسيت إني في أمان.", en: "The doctor explained every step before birth; I felt safe.", nameAr: "نورهان ع.", nameEn: "Nourhan A." },
+            ].map((q) => (
+              <figure key={q.nameEn} className="rounded-3xl bg-secondary/70 p-6">
+                <div className="text-primary" aria-label="5/5">★★★★★</div>
+                <blockquote className="mt-3 leading-relaxed">{language === "ar" ? q.ar : q.en}</blockquote>
+                <figcaption className="mt-3 text-sm font-semibold text-muted-foreground">{language === "ar" ? q.nameAr : q.nameEn}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="mt-24">
+          <h2 className="font-display text-3xl font-bold sm:text-4xl">{language === "ar" ? "أسئلة بتتكرر" : "Frequently asked questions"}</h2>
+          <div className="mt-8 space-y-3">
+            {[
+              { qAr: "إزاي أحجز موعد؟", qEn: "How do I book?", aAr: "اعملي حساب مريضة، وبعدين اختاري الطبيب والخدمة والوقت من صفحتك. السعر بيظهر قبل ما تأكدي الحجز.", aEn: "Create a patient account, then pick doctor, service and time from your page. The price shows before you confirm." },
+              { qAr: "هل متابعة الحمل أسبوع بأسبوع متاحة؟", qEn: "Is week-by-week pregnancy tracking available?", aAr: "أيوه، بعد تسجيل الدخول كمريضة هتلاقي أسبوع حملك وحجم البيبي وأدوات الحمل في صفحتك الخاصة.", aEn: "Yes — after signing in as a patient, your week, baby size and pregnancy tools are in your private page." },
+              { qAr: "إيه أعمل في حالة طوارئ؟", qEn: "What do I do in an emergency?", aAr: "دوسي زرار «طوارئ الحمل» تحت الشاشة، هتلاقي علامات الخطر ورقم الاتصال. طوارئ الولادة شغالة 24 ساعة.", aEn: "Tap the pregnancy-emergency button for red flags and our number. Birth emergencies are 24 hours." },
+              { qAr: "هل أشعتي وتقاريري خاصة؟", qEn: "Are my scans and reports private?", aAr: "أيوه، ملفك خاص بيكِ وبالفريق الطبي المعالج بس.", aEn: "Yes, your file is visible only to you and your treating team." },
+            ].map((f) => (
+              <details key={f.qEn} className="group rounded-2xl border bg-card p-5 shadow-soft">
+                <summary className="cursor-pointer font-semibold">{language === "ar" ? f.qAr : f.qEn}</summary>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{language === "ar" ? f.aAr : f.aEn}</p>
+              </details>
+            ))}
+          </div>
         </section>
 
         {/* Library teaser */}

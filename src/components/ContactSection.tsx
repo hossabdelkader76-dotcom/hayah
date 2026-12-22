@@ -90,6 +90,12 @@ export function ContactSection() {
             <li className="flex items-center gap-3">
               <Clock className="size-4 shrink-0 text-primary" /> {t(clinicContact.hours)}
             </li>
+            <li className="flex items-center gap-3">
+              <MessageCircle className="size-4 shrink-0 text-primary" />
+              <a href={`https://wa.me/2${clinicContact.phones[0]!.replaceAll(" ", "")}`} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">
+                {t("راسلينا على واتساب")}
+              </a>
+            </li>
             <li className="flex items-center gap-3 font-medium text-foreground">
               <Siren className="size-4 shrink-0 text-primary" /> {t(clinicContact.emergency)}
             </li>

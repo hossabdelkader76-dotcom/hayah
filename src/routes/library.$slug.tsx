@@ -1,4 +1,7 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { fetchPublishedArticles } from "@/lib/articles-db";
+import type { Article } from "@/data/articles";
 import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard, LibraryDisclaimer } from "@/components/ArticleCard";
 import { usePreferences } from "@/components/Preferences";
@@ -7,20 +10,20 @@ import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/library/$slug")({
   loader: ({ params }) => {
-    const article = articleBySlug(params.slug);
-    if (!article) throw notFound();
-    return { article };
+    // Static seed articles resolve instantly; doctor-published DB articles
+    // are fetched client-side in the component (unpublished stay hidden).
+    return { article: articleBySlug(params.slug) ?? null, slug: params.slug };
   },
   head: ({ loaderData }) => ({
     meta: [
       {
         title: loaderData
-          ? `${loaderData.article.title.ar} — المكتبة التوعوية`
+          ? `${loaderData.article?.title.ar} — المكتبة التوعوية`
           : "المكتبة التوعوية",
       },
       {
         name: "description",
-        content: loaderData?.article.summary.ar ?? "مقالات توعوية في صحة المرأة.",
+        content: loaderData?.article?.summary.ar ?? "مقالات توعوية في صحة المرأة.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -30,10 +33,28 @@ export const Route = createFileRoute("/library/$slug")({
 });
 
 function ArticlePage() {
-  const { article } = Route.useLoaderData();
+  const { article: seedArticle, slug } = Route.useLoaderData();
+  const [dbArticle, setDbArticle] = useState<Article | null>(null);
+  const [checkedDb, setCheckedDb] = useState(false);
+  useEffect(() => {
+    if (seedArticle) return;
+    void fetchPublishedArticles().then((list) => {
+      setDbArticle(list.find((a) => a.slug === slug) ?? null);
+      setCheckedDb(true);
+    });
+  }, [seedArticle, slug]);
+  const article = seedArticle ?? dbArticle;
   const { language, t } = usePreferences();
   const { session, role } = useAuth();
-  const related = relatedArticles(article);
+  const related = article ? relatedArticles(article) : [];
+  if (!article) {
+    return (
+      <PublicShell title="المكتبة التوعوية" subtitle="">
+        <p className="text-muted-foreground">{checkedDb ? (language === "ar" ? "المقال ده مش موجود أو لسه ما اتنشرش." : "This article does not exist or is not published yet.") : (language === "ar" ? "جاري التحميل..." : "Loading...")}</p>
+        <Link to="/library" className="font-medium text-primary hover:underline">{t("عودة إلى المكتبة")}</Link>
+      </PublicShell>
+    );
+  }
 
   return (
     <PublicShell

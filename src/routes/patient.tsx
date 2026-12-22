@@ -7,6 +7,7 @@ import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { PatientCard } from "@/components/PatientCard";
 import { PatientSummary } from "@/components/PatientSummary";
 import { PregnancyWeekView } from "@/components/PregnancyWeekView";
+import { PregnancyTools } from "@/components/PregnancyTools";
 import { ScansPanel } from "@/components/ScansPanel";
 import { BookingSection } from "@/components/BookingSection";
 import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
@@ -78,6 +79,7 @@ function PatientPage() {
         // New patient with no record yet: pregnancy view + profile/booking.
         <>
         <PregnancyWeekView />
+        <PregnancyTools />
         <BookingSection
           userId={session!.user.id}
           accountName={(session!.user.user_metadata?.["full_name"] as string | undefined) ?? ""}
@@ -105,6 +107,7 @@ function PatientPage() {
           )}
           <PatientSummary p={p} nextVisit={nextVisitLabel} />
           <PregnancyWeekView initialWeek={p.pregnancyWeek} />
+          <PregnancyTools />
           <PatientCard p={p} />
           <div data-tour="files">
             <ScansPanel patientId={p.id} canDelete={isAdmin} />
