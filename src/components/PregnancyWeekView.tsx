@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Baby, HeartPulse, ListChecks } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
 
@@ -84,128 +84,91 @@ function trimester(week: number) {
   return week <= 13 ? "الثلث الأول" : week <= 27 ? "الثلث الثاني" : "الثلث الثالث";
 }
 
-/** Ultrasound-style fetus silhouette. Posture stages cross-fade and the
- *  whole figure grows continuously as the week slider moves (4–40):
- *  embryo → early fetus → mid-pregnancy → curled → head-down near term. */
-function stageOpacity(week: number, from: number, to: number) {
-  const fade = 3;
-  if (week < from - fade || week > to + fade) return 0;
-  if (week < from) return (week - (from - fade)) / fade;
-  if (week > to) return 1 - (week - to) / fade;
-  return 1;
+/** Fruit ("fakha") that changes and grows with the week:
+ *  berry -> lemon -> apple -> avocado -> banana -> cauliflower ->
+ *  aubergine -> coconut -> small watermelon. */
+function FruitShape({ index }: { index: number }) {
+  const leaf = <path d="M100 52 C112 38 130 36 140 42 C132 56 114 60 100 52 Z" fill="#7fb069" />;
+  const stem = <path d="M100 62 Q102 48 112 42" fill="none" stroke="#8a5a3b" strokeWidth="6" strokeLinecap="round" />;
+  switch (index) {
+    case 0: // berry cluster
+      return (<g>{leaf}{stem}
+        <circle cx="82" cy="96" r="24" fill="#c94f7c" /><circle cx="118" cy="96" r="24" fill="#d96a92" />
+        <circle cx="100" cy="122" r="27" fill="#b83a68" />
+        <circle cx="74" cy="88" r="6" fill="#fff" opacity="0.55" /><circle cx="92" cy="112" r="7" fill="#fff" opacity="0.5" />
+      </g>);
+    case 1: // lemon
+      return (<g>{leaf}
+        <ellipse cx="100" cy="108" rx="52" ry="40" fill="#f6d743" transform="rotate(-18 100 108)" />
+        <circle cx="52" cy="124" r="9" fill="#eec93a" /><circle cx="148" cy="92" r="9" fill="#eec93a" />
+        <ellipse cx="82" cy="92" rx="20" ry="10" fill="#fff3a6" opacity="0.8" transform="rotate(-18 82 92)" />
+      </g>);
+    case 2: // apple
+      return (<g>{leaf}{stem}
+        <path d="M100 70 C84 54 52 62 48 94 C44 128 74 158 100 150 C126 158 156 128 152 94 C148 62 116 54 100 70 Z" fill="#e05252" />
+        <ellipse cx="74" cy="92" rx="13" ry="22" fill="#fff" opacity="0.35" transform="rotate(-14 74 92)" />
+      </g>);
+    case 3: // avocado
+      return (<g>
+        <path d="M100 44 C122 44 138 78 142 108 C146 140 126 162 100 162 C74 162 54 140 58 108 C62 78 78 44 100 44 Z" fill="#4e7a3a" />
+        <path d="M100 56 C116 56 129 84 132 108 C135 134 120 151 100 151 C80 151 65 134 68 108 C71 84 84 56 100 56 Z" fill="#cfe3a8" />
+        <circle cx="100" cy="124" r="19" fill="#8a5a3b" /><circle cx="93" cy="117" r="6" fill="#a9744f" />
+      </g>);
+    case 4: // banana
+      return (<g>
+        <path d="M58 52 C58 112 96 150 152 154 C158 154 160 146 154 143 C104 132 74 100 70 54 C69 46 58 44 58 52 Z" fill="#f6d743" />
+        <path d="M70 62 C76 104 102 130 140 141" fill="none" stroke="#e0b92e" strokeWidth="5" strokeLinecap="round" />
+        <rect x="56" y="40" width="13" height="16" rx="4" fill="#8a5a3b" transform="rotate(-8 62 48)" />
+      </g>);
+    case 5: // cauliflower
+      return (<g>
+        <path d="M52 132 C40 104 58 84 74 92 C72 70 96 58 108 70 C124 56 148 72 142 92 C160 96 164 124 148 138 C128 152 70 152 52 132 Z" fill="#fdf6ec" stroke="#e8dcc8" strokeWidth="3" />
+        <circle cx="82" cy="102" r="16" fill="#fffaf2" /><circle cx="112" cy="94" r="18" fill="#fffaf2" /><circle cx="128" cy="118" r="15" fill="#fffaf2" /><circle cx="92" cy="126" r="15" fill="#fffaf2" />
+        <path d="M58 140 C74 158 126 158 144 140 L134 162 L66 162 Z" fill="#7fb069" />
+      </g>);
+    case 6: // aubergine
+      return (<g>
+        <path d="M112 58 C140 70 150 108 134 138 C118 166 78 168 62 142 C46 116 62 82 92 66 C100 61 105 55 112 58 Z" fill="#6d3b8a" />
+        <ellipse cx="86" cy="104" rx="12" ry="26" fill="#fff" opacity="0.28" transform="rotate(-18 86 104)" />
+        <path d="M88 70 C92 50 112 40 128 48 C124 62 112 66 118 76 C104 82 90 82 88 70 Z" fill="#5d9c59" />
+        <path d="M112 48 Q120 36 132 34" fill="none" stroke="#4e7a3a" strokeWidth="7" strokeLinecap="round" />
+      </g>);
+    case 7: // coconut
+      return (<g>
+        <circle cx="100" cy="108" r="54" fill="#8a5a3b" />
+        <ellipse cx="78" cy="84" rx="18" ry="12" fill="#a9744f" opacity="0.8" transform="rotate(-24 78 84)" />
+        <circle cx="88" cy="72" r="6" fill="#5d3a22" /><circle cx="108" cy="68" r="6" fill="#5d3a22" /><circle cx="100" cy="84" r="6" fill="#5d3a22" />
+      </g>);
+    default: // small watermelon
+      return (<g>{stem}
+        <ellipse cx="100" cy="110" rx="58" ry="50" fill="#4e9a51" />
+        <path d="M72 66 C60 96 60 126 74 154M100 60 C92 94 92 128 100 160M128 66 C140 96 140 126 126 154" fill="none" stroke="#2f6b35" strokeWidth="9" strokeLinecap="round" opacity="0.75" />
+        <ellipse cx="76" cy="86" rx="14" ry="8" fill="#fff" opacity="0.35" transform="rotate(-20 76 86)" />
+      </g>);
+  }
 }
 
-const SPECKLES = Array.from({ length: 90 }, (_, i) => {
-  const a = (i * 137.5 * Math.PI) / 180;
-  const r = 8 + ((i * 53) % 66);
-  return { x: 100 + r * Math.cos(a), y: 100 + r * Math.sin(a), o: 0.05 + ((i * 29) % 10) / 60 };
-});
-
-/** Cute ultrasound baby in side profile: clear head with face, bean torso,
- *  bent arm with hand near the chin, and bent legs with feet. Head proportion
- *  shrinks and cheeks fill out as the weeks pass; near term it turns head-down. */
-function BabyFigure({ headScale = 1, chubby = 0 }: { headScale?: number; chubby?: number }) {
-  const skin = "#f0e2d4";
-  const skinLight = "#f4e7d8";
-  const shade = "#cbb59f";
-  const limbShade = "#e3cdb2";
-  const dark = "#4a3a30";
-  return (
-    <g>
-      {/* torso */}
-      <path d="M88 88 C116 92 134 114 132 140 C130 162 112 174 94 168 C78 163 72 146 78 128 C82 114 80 96 88 88 Z" fill={skin} />
-      <ellipse cx="108" cy="132" rx="15" ry="22" fill={shade} opacity="0.3" transform="rotate(-16 108 132)" />
-      <circle cx="96" cy="140" r="2.2" fill={shade} opacity="0.8" />
-      {/* far leg */}
-      <path d="M112 156 Q136 152 142 134" fill="none" stroke={limbShade} strokeWidth="13" strokeLinecap="round" />
-      <path d="M142 134 Q146 150 138 162" fill="none" stroke={limbShade} strokeWidth="11" strokeLinecap="round" />
-      {/* near leg: thigh, shin, foot */}
-      <path d="M104 160 Q130 164 144 148" fill="none" stroke={skin} strokeWidth="15" strokeLinecap="round" />
-      <path d="M144 148 Q152 162 144 174" fill="none" stroke={skin} strokeWidth="12" strokeLinecap="round" />
-      <ellipse cx="140" cy="178" rx="10" ry="6" fill={skin} transform="rotate(-24 140 178)" />
-      <path d="M133 174 q3 3 7 3M135 179 q3 2 7 1" fill="none" stroke={shade} strokeWidth="1.8" strokeLinecap="round" />
-      {/* bent arm, hand near chin (slightly shaded so it reads against the torso) */}
-      <path d="M94 104 Q78 116 80 132" fill="none" stroke={limbShade} strokeWidth="11" strokeLinecap="round" />
-      <path d="M80 132 Q72 120 74 108" fill="none" stroke="#e9d3b8" strokeWidth="10" strokeLinecap="round" />
-      <circle cx="75" cy="104" r="7" fill="#e9d3b8" />
-      <path d="M71 100 q4 3 8 1" fill="none" stroke={shade} strokeWidth="1.8" strokeLinecap="round" />
-      {/* head in profile, facing left */}
-      <g style={{ transform: `translate(82px,92px) scale(${headScale}) translate(-82px,-92px)`, transition: "transform 300ms ease" }}>
-        <path d="M76 40 C58 40 46 52 45 66 C45 70 46 73 44 77 C42 81 41 84 44 86 C42 89 43 92 46 93 C45 97 48 101 53 102 C60 106 70 107 78 104 C94 99 102 84 100 68 C98 52 90 40 76 40 Z" fill={skinLight} />
-        <ellipse cx="86" cy="52" rx="12" ry="8" fill={shade} opacity="0.28" transform="rotate(-18 86 52)" />
-        <ellipse cx="78" cy="76" rx="6" ry="8" fill={limbShade} />
-        <path d="M76 72 Q80 76 76 81" fill="none" stroke="#b39a7d" strokeWidth="2" strokeLinecap="round" />
-        <path d="M52 70 Q57 74 62 71" fill="none" stroke={dark} strokeWidth="2.6" strokeLinecap="round" />
-        <path d="M51 63 Q57 60 63 62" fill="none" stroke="#8a6f57" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M47 94 Q51 97 55 95" fill="none" stroke="#a97c68" strokeWidth="2.4" strokeLinecap="round" />
-        <circle cx="60" cy="86" r={5 + chubby * 2.5} fill="#e8a7a0" opacity="0.55" />
-        <path d="M62 46 Q74 38 86 44" fill="none" stroke="#8a6f57" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
-      </g>
-    </g>
-  );
-}
-
-function FetusUltrasound({ week }: { week: number }) {
+function FruitView({ week }: { week: number }) {
   const growth = (week - 4) / 36;
-  const scale = 0.5 + growth * 0.58;
-  const shade = "#b9aa9c";
-  const stages: { from: number; to: number; node: ReactNode }[] = [
-    {
-      // Embryo with yolk sac and limb buds (weeks 4-7)
-      from: 4, to: 7,
-      node: (
-        <g>
-          <circle cx="132" cy="122" r="15" fill="none" stroke={shade} strokeWidth="3.5" opacity="0.85" />
-          <circle cx="132" cy="122" r="6" fill={shade} opacity="0.5" />
-          <path d="M102 108 Q124 118 120 140" fill="none" stroke="#e3cdb2" strokeWidth="8" strokeLinecap="round" />
-          <path d="M88 92 C110 96 124 116 120 140 C117 158 100 168 86 160 C72 152 68 132 76 114 C80 102 80 94 88 92 Z" fill="#f0e2d4" />
-          <circle cx="82" cy="84" r="25" fill="#f4e7d8" />
-          <ellipse cx="90" cy="72" rx="11" ry="8" fill="#cbb59f" opacity="0.3" />
-          <path d="M64 84 Q69 88 74 85" fill="none" stroke="#4a3a30" strokeWidth="2.6" strokeLinecap="round" />
-          <circle cx="70" cy="96" r="5.5" fill="#e8a7a0" opacity="0.55" />
-          <path d="M92 118 Q80 126 80 138" fill="none" stroke="#e3cdb2" strokeWidth="9" strokeLinecap="round" />
-          <path d="M98 150 Q116 156 128 146" fill="none" stroke="#f0e2d4" strokeWidth="11" strokeLinecap="round" />
-        </g>
-      ),
-    },
-    { from: 8, to: 13, node: <BabyFigure headScale={1.18} /> },
-    { from: 14, to: 23, node: <BabyFigure headScale={1.06} chubby={0.4} /> },
-    { from: 24, to: 33, node: <BabyFigure chubby={0.8} /> },
-    {
-      // Head-down near term (weeks 34-40)
-      from: 34, to: 40,
-      node: (
-        <g transform="rotate(138 100 104)">
-          <BabyFigure chubby={1} />
-        </g>
-      ),
-    },
-  ];
+  const scale = 0.55 + growth * 0.5;
+  const index = Math.max(0, WEEK_INFO.findIndex((info) => week <= info.until));
   return (
     <svg viewBox="0 0 200 200" className="absolute inset-0 size-full" aria-hidden>
       <defs>
-        <radialGradient id="us-screen" cx="0.5" cy="0.42" r="0.72">
-          <stop offset="0" stopColor="#3a2f47" />
-          <stop offset="0.65" stopColor="#241d31" />
-          <stop offset="1" stopColor="#14101d" />
+        <radialGradient id="fruit-disc" cx="0.5" cy="0.42" r="0.72">
+          <stop offset="0" stopColor="#fffaf3" />
+          <stop offset="0.65" stopColor="#ffeee6" />
+          <stop offset="1" stopColor="#ffe0d6" />
         </radialGradient>
-        <clipPath id="us-clip"><circle cx="100" cy="100" r="75" /></clipPath>
+        <clipPath id="fruit-clip"><circle cx="100" cy="100" r="75" /></clipPath>
       </defs>
-      <circle cx="100" cy="100" r="75" fill="url(#us-screen)" />
-      <g clipPath="url(#us-clip)">
-        {SPECKLES.map((s, i) => (
-          <circle key={i} cx={s.x} cy={s.y} r="1.1" fill="#fff" opacity={s.o} />
-        ))}
+      <circle cx="100" cy="100" r="75" fill="url(#fruit-disc)" />
+      <g clipPath="url(#fruit-clip)">
         {[58, 74].map((r) => (
-          <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#fff" strokeWidth="0.7" opacity="0.07" />
+          <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#c97a6d" strokeWidth="0.7" opacity="0.14" />
         ))}
-        <path d="M118 138 Q150 150 168 128" fill="none" stroke={shade} strokeWidth="3.5" strokeDasharray="5 4" strokeLinecap="round" opacity="0.75" />
-        <g style={{ transform: `translate(100px,100px) scale(${scale}) translate(-100px,-100px)`, transition: "transform 300ms ease" }}>
-          {stages.map((st) => (
-            <g key={st.from} opacity={stageOpacity(week, st.from, st.to)} style={{ transition: "opacity 300ms ease" }}>
-              {st.node}
-            </g>
-          ))}
+        <g key={index} style={{ transform: `translate(100px,102px) scale(${scale}) translate(-100px,-102px)`, transition: "transform 300ms ease" }}>
+          <FruitShape index={index} />
         </g>
       </g>
     </svg>
@@ -265,7 +228,7 @@ export function PregnancyWeekView({ initialWeek }: { initialWeek?: number | null
                 strokeDashoffset={C * (1 - week / 40)}
               />
             </svg>
-            <FetusUltrasound week={week} />
+            <FruitView week={week} />
             <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-2xl bg-card px-5 py-2 shadow-soft">
               <div className="text-[11px] font-medium text-muted-foreground">{t("الأسبوع")}</div>
               <div className="font-display text-4xl font-bold leading-none text-foreground">{week}</div>
