@@ -65,16 +65,30 @@ export function PregnancyTools() {
 
       <div className={card}>
         <h3 className="flex items-center gap-2 font-display text-xl font-bold"><Baby className="text-primary" />{ar ? "عدّاد حركة الجنين" : "Kick counter"}</h3>
-        <p className="mt-2 text-sm text-muted-foreground">{ar ? "دوسي كل ما تحسي بحركة. الطبيعي 10 حركات في ساعتين أو أقل." : "Tap for each movement. 10 movements within 2 hours is reassuring."}</p>
-        <div className="mt-4 flex items-center gap-4">
-          <span className="font-display text-5xl font-bold text-primary">{kicks.length}</span>
-          <div className="text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">{ar ? "دوسي على الدايرة كل ما تحسي بحركة. الطبيعي 10 حركات في ساعتين أو أقل." : "Tap the circle for each movement. 10 movements within 2 hours is reassuring."}</p>
+        <div className="mt-5 flex min-h-56 flex-col items-center justify-center">
+          <div className="relative flex items-center justify-center">
+            {kicks.length > 0 && (
+              <span key={kicks.length} aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-primary/25" style={{ animationIterationCount: 1 }} />
+            )}
+            <button
+              type="button"
+              aria-label={ar ? "حسيت بحركة" : "I felt a kick"}
+              onClick={() => setKicks((k) => [...k, Date.now()])}
+              className="relative flex flex-col items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft transition-all duration-500 ease-out hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 active:scale-95"
+              style={{ width: 132 + Math.min(kicks.length, 10) * 7, height: 132 + Math.min(kicks.length, 10) * 7 }}
+            >
+              <span className="font-display text-5xl font-bold leading-none">{kicks.length}</span>
+              <span className="mt-2 px-4 text-center text-sm font-semibold">{ar ? "حسيت بحركة" : "I felt a kick"}</span>
+              <span className="mt-1 text-xs opacity-80">{Math.min(kicks.length, 10)} / 10</span>
+            </button>
+          </div>
+          <div className="mt-4 text-center text-sm text-muted-foreground">
             {kickStart ? <>{ar ? "بدأتِ" : "Started"} {fmtTime(kickStart)}{kickMins ? <> · {kickMins} {ar ? "دقيقة" : "min"}</> : null}</> : (ar ? "لسه ما بدأتيش" : "Not started yet")}
             {kicks.length >= 10 && <span className="block font-semibold text-foreground">{ar ? "تمام، 10 حركات ✓" : "10 movements reached ✓"}</span>}
           </div>
         </div>
-        <div className="mt-4 flex gap-2">
-          <button type="button" className={btn} onClick={() => setKicks((k) => [...k, Date.now()])}>{ar ? "حسيت بحركة" : "I felt a kick"}</button>
+        <div className="mt-3 flex justify-center">
           <button type="button" className="rounded-full border px-5 py-2.5 text-sm font-semibold hover:bg-accent" onClick={() => setKicks([])}>{ar ? "من الأول" : "Reset"}</button>
         </div>
       </div>
