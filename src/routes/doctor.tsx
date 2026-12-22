@@ -92,8 +92,8 @@ function DoctorPage() {
             <Stat label="مواعيد قادمة" value={upcoming} />
           </div>
           <Panel title="مقالات المكتبة">
-            <p className="text-sm text-muted-foreground">{language === "ar" ? "ضيف مقال جديد أو راجع مقالات زمايلك واقبلها للنشر. مقالك ما بيتنشرش غير لما دكتور تاني يقبله." : "Add an article or review colleagues' articles. Yours is published only after another doctor accepts it."}</p>
-            <Link to="/library-admin" className="mt-3 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">{language === "ar" ? "إضافة ومراجعة المقالات" : "Add & review articles"}</Link>
+            <p className="text-sm text-muted-foreground">{language === "ar" ? "ضيف مقال جديد للمكتبة. مقالك ما بيتنشرش غير لما الأدمن يقبله وينشره." : "Add an article to the library. Yours is published only after an admin accepts it."}</p>
+            <Link to="/library-admin" className="mt-3 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">{language === "ar" ? "إضافة مقال" : "Add article"}</Link>
           </Panel>
           {!isAdmin && (
             <Panel title="تعديل التخصص">

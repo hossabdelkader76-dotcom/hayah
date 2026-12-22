@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { changeUserRole, fetchContactMessages, fetchUsers, setMessageHandled, type AppRoleValue } from "@/lib/extras";
@@ -400,6 +400,10 @@ function Admin() {
                 ])}
               />
             )}
+          </Panel>
+          <Panel title="مقالات المكتبة">
+            <p className="text-sm text-muted-foreground">{language === "ar" ? "مقالات الدكاترة بتفضل مستنية، والأدمن فقط هو اللي يقدر يقبلها وينشرها أو يرفضها." : "Doctor articles stay pending; only an admin can accept and publish, or reject them."}</p>
+            <Link to="/library-admin" className="mt-3 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">{language === "ar" ? "مراجعة وقبول المقالات" : "Review & accept articles"}</Link>
           </Panel>
           <ScheduleAdminPanel doctors={data.doctors} />
           <div className="grid gap-6 md:grid-cols-2">

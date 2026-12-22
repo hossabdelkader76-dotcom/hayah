@@ -2,8 +2,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Article, ArticleCategory } from "@/data/articles";
 
 /**
- * DB-backed articles (migration 0008). Doctors submit as pending; only a
- * different doctor/admin accepting flips status to published, and RLS
+ * DB-backed articles (migrations 0008+0009). Doctors submit as pending; only
+ * an admin accepting flips status to published, and RLS
  * hides everything unpublished from the public. If the table is not
  * applied yet, reads return [] and the static seed library still works.
  */
@@ -88,7 +88,7 @@ export async function updateArticle(id: string, input: ArticleInput) {
   if (error) throw error;
 }
 
-/** Accept (publish) or reject. DB trigger blocks self-approval. */
+/** Accept (publish) or reject — admin only; DB trigger enforces it. */
 export async function reviewArticle(id: string, accept: boolean) {
   const { error } = await table().update({ status: accept ? "published" : "rejected" }).eq("id", id);
   if (error) throw error;

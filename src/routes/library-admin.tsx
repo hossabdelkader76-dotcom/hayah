@@ -12,9 +12,9 @@ import {
 
 /**
  * Doctor article workflow: a doctor adds an article -> it stays pending
- * and hidden from the public -> a DIFFERENT doctor/admin accepts it ->
- * only then it is published in /library. Self-approval is blocked in the
- * UI and by the DB trigger (migration 0008).
+ * and hidden from the public -> ONLY an admin accepts/rejects it ->
+ * only then it is published in /library. Doctors cannot accept any
+ * article (not even a colleague's); enforced in UI + DB (migration 0009).
  */
 export const Route = createFileRoute("/library-admin")({
   beforeLoad: () => requireRole("doctor"),
@@ -60,10 +60,10 @@ function LibraryAdminPage() {
     try {
       if (editing) await updateArticle(editing.id, input);
       else await submitArticle(input, session.user.id);
-      toast.success(ar ? "اتحفظ المقال وبقى مستني قبول دكتور تاني عشان يتنشر." : "Saved — awaiting another doctor's acceptance before publishing.");
+      toast.success(ar ? "اتحفظ المقال وبقى مستني قبول الأدمن عشان يتنشر." : "Saved — awaiting admin acceptance before publishing.");
       setEditing(null); form.reset(); await load();
     } catch {
-      toast.error(ar ? "تعذر الحفظ. اتأكد إن جدول المقالات متفعل (migration 0008)." : "Save failed. Check the articles table is applied (migration 0008).");
+      toast.error(ar ? "تعذر الحفظ. اتأكد إن جدول المقالات متفعل (migration 0009)." : "Save failed. Check the articles table is applied (migration 0009).");
     } finally { setBusy(false); }
   }
 
@@ -74,24 +74,24 @@ function LibraryAdminPage() {
       toast.success(accept ? (ar ? "اتقبل المقال واتنشر في المكتبة." : "Accepted and published.") : (ar ? "اترفض المقال ومش هيظهر للعامة." : "Rejected; hidden from the public."));
       await load();
     } catch {
-      toast.error(ar ? "تعذر التنفيذ. ما ينفعش تقبل مقالك بنفسك." : "Failed. You cannot accept your own article.");
+      toast.error(ar ? "تعذر التنفيذ. قبول ونشر المقالات للأدمن فقط." : "Failed. Only an admin can accept and publish articles.");
     } finally { setBusy(false); }
   }
 
   const statusLabel = (s: DbArticle["dbStatus"]) =>
-    ar ? { draft: "مسودة", pending: "مستني قبول دكتور", published: "منشور", rejected: "مرفوض" }[s]
-       : { draft: "Draft", pending: "Awaiting doctor acceptance", published: "Published", rejected: "Rejected" }[s];
+    ar ? { draft: "مسودة", pending: "مستني قبول الأدمن", published: "منشور", rejected: "مرفوض" }[s]
+       : { draft: "Draft", pending: "Awaiting admin acceptance", published: "Published", rejected: "Rejected" }[s];
 
   return (
     <Shell title="إدارة مقالات المكتبة" subtitle="إضافة مقالات ومراجعتها قبل النشر" requiredRole="doctor">
       <p role="note" className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
         {ar
-          ? "المقال اللي تضيفه ما بيتنشرش على طول: بيبقى مستني، ودكتور تاني (أو الأدمن) لازم يقبله عشان يظهر في المكتبة للعامة. ما ينفعش تقبل مقالك بنفسك."
-          : "Your article is not published immediately: it stays pending until another doctor (or admin) accepts it. You cannot accept your own article."}
+          ? "المقال اللي تضيفه ما بيتنشرش على طول: بيبقى مستني، والأدمن فقط هو اللي يقدر يقبله وينشره أو يرفضه. الدكاترة ما يقدروش يقبلوا أي مقال."
+          : "Your article is not published immediately: it stays pending until an admin accepts and publishes it (or rejects it). Doctors cannot accept any article."}
       </p>
       {dbReady === false && (
         <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
-          {ar ? "جدول المقالات لسه مش متفعل في قاعدة البيانات (migration 0008). المقالات الحالية في المكتبة شغالة، بس الإضافة والقبول هيشتغلوا بعد تفعيله." : "The articles table is not applied yet (migration 0008). Existing library articles still work; adding/accepting starts once it is applied."}
+          {ar ? "جدول المقالات أو تحديث قبول الأدمن لسه مش متفعل في قاعدة البيانات (migration 0009)." : "The articles table / admin-acceptance update is not applied yet (migration 0009)."}
         </p>
       )}
 
@@ -115,7 +115,7 @@ function LibraryAdminPage() {
           <Field label={ar ? "وسوم الحالة (مفصولة بفواصل)" : "Condition tags"}><input name="conditionTags" defaultValue={editing?.conditionTags.join(", ")} className={inputClass} /></Field>
           <div className="flex gap-3 sm:col-span-2">
             <button type="submit" disabled={busy} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
-              {editing ? (ar ? "حفظ وإرسال للمراجعة" : "Save & resubmit") : (ar ? "إضافة وإرسال لقبول دكتور" : "Add & send for doctor acceptance")}
+              {editing ? (ar ? "حفظ وإرسال للأدمن" : "Save & resubmit to admin") : (ar ? "إضافة وإرسال لقبول الأدمن" : "Add & send for admin acceptance")}
             </button>
             {editing && <button type="button" onClick={() => setEditing(null)} className="rounded-lg border px-5 py-2.5 text-sm font-semibold hover:bg-accent">{ar ? "إلغاء" : "Cancel"}</button>}
           </div>
@@ -129,7 +129,7 @@ function LibraryAdminPage() {
           <ul className="space-y-2">
             {items.map((a) => {
               const mine = a.authorId === session?.user.id;
-              const canReview = a.dbStatus === "pending" && !mine && (role === "doctor" || role === "admin");
+              const canReview = a.dbStatus === "pending" && role === "admin";
               return (
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted p-3 text-sm">
                   <span>
