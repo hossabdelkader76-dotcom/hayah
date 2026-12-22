@@ -101,80 +101,84 @@ const SPECKLES = Array.from({ length: 90 }, (_, i) => {
   return { x: 100 + r * Math.cos(a), y: 100 + r * Math.sin(a), o: 0.05 + ((i * 29) % 10) / 60 };
 });
 
+/** Cute ultrasound baby in side profile: clear head with face, bean torso,
+ *  bent arm with hand near the chin, and bent legs with feet. Head proportion
+ *  shrinks and cheeks fill out as the weeks pass; near term it turns head-down. */
+function BabyFigure({ headScale = 1, chubby = 0 }: { headScale?: number; chubby?: number }) {
+  const skin = "#f0e2d4";
+  const skinLight = "#f4e7d8";
+  const shade = "#cbb59f";
+  const limbShade = "#e3cdb2";
+  const dark = "#4a3a30";
+  return (
+    <g>
+      {/* torso */}
+      <path d="M88 88 C116 92 134 114 132 140 C130 162 112 174 94 168 C78 163 72 146 78 128 C82 114 80 96 88 88 Z" fill={skin} />
+      <ellipse cx="108" cy="132" rx="15" ry="22" fill={shade} opacity="0.3" transform="rotate(-16 108 132)" />
+      <circle cx="96" cy="140" r="2.2" fill={shade} opacity="0.8" />
+      {/* far leg */}
+      <path d="M112 156 Q136 152 142 134" fill="none" stroke={limbShade} strokeWidth="13" strokeLinecap="round" />
+      <path d="M142 134 Q146 150 138 162" fill="none" stroke={limbShade} strokeWidth="11" strokeLinecap="round" />
+      {/* near leg: thigh, shin, foot */}
+      <path d="M104 160 Q130 164 144 148" fill="none" stroke={skin} strokeWidth="15" strokeLinecap="round" />
+      <path d="M144 148 Q152 162 144 174" fill="none" stroke={skin} strokeWidth="12" strokeLinecap="round" />
+      <ellipse cx="140" cy="178" rx="10" ry="6" fill={skin} transform="rotate(-24 140 178)" />
+      <path d="M133 174 q3 3 7 3M135 179 q3 2 7 1" fill="none" stroke={shade} strokeWidth="1.8" strokeLinecap="round" />
+      {/* bent arm, hand near chin (slightly shaded so it reads against the torso) */}
+      <path d="M94 104 Q78 116 80 132" fill="none" stroke={limbShade} strokeWidth="11" strokeLinecap="round" />
+      <path d="M80 132 Q72 120 74 108" fill="none" stroke="#e9d3b8" strokeWidth="10" strokeLinecap="round" />
+      <circle cx="75" cy="104" r="7" fill="#e9d3b8" />
+      <path d="M71 100 q4 3 8 1" fill="none" stroke={shade} strokeWidth="1.8" strokeLinecap="round" />
+      {/* head in profile, facing left */}
+      <g style={{ transform: `translate(82px,92px) scale(${headScale}) translate(-82px,-92px)`, transition: "transform 300ms ease" }}>
+        <path d="M76 40 C58 40 46 52 45 66 C45 70 46 73 44 77 C42 81 41 84 44 86 C42 89 43 92 46 93 C45 97 48 101 53 102 C60 106 70 107 78 104 C94 99 102 84 100 68 C98 52 90 40 76 40 Z" fill={skinLight} />
+        <ellipse cx="86" cy="52" rx="12" ry="8" fill={shade} opacity="0.28" transform="rotate(-18 86 52)" />
+        <ellipse cx="78" cy="76" rx="6" ry="8" fill={limbShade} />
+        <path d="M76 72 Q80 76 76 81" fill="none" stroke="#b39a7d" strokeWidth="2" strokeLinecap="round" />
+        <path d="M52 70 Q57 74 62 71" fill="none" stroke={dark} strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M51 63 Q57 60 63 62" fill="none" stroke="#8a6f57" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M47 94 Q51 97 55 95" fill="none" stroke="#a97c68" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="60" cy="86" r={5 + chubby * 2.5} fill="#e8a7a0" opacity="0.55" />
+        <path d="M62 46 Q74 38 86 44" fill="none" stroke="#8a6f57" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+      </g>
+    </g>
+  );
+}
+
 function FetusUltrasound({ week }: { week: number }) {
   const growth = (week - 4) / 36;
-  const scale = 0.42 + growth * 0.66;
-  const skin = "#ece4da";
+  const scale = 0.5 + growth * 0.58;
   const shade = "#b9aa9c";
-  const dark = "#241d2e";
-  const limb = { fill: "none", stroke: skin, strokeLinecap: "round" as const };
   const stages: { from: number; to: number; node: ReactNode }[] = [
     {
+      // Embryo with yolk sac and limb buds (weeks 4-7)
       from: 4, to: 7,
-      node: (<g>
-        <circle cx="128" cy="116" r="13" fill="none" stroke={shade} strokeWidth="3" opacity="0.8" />
-        <path d="M104 104 Q126 118 122 134" {...limb} strokeWidth="7" opacity="0.9" />
-        <ellipse cx="90" cy="94" rx="24" ry="15" fill={skin} transform="rotate(-32 90 94)" />
-        <ellipse cx="82" cy="88" rx="11" ry="8" fill={shade} opacity="0.55" transform="rotate(-32 82 88)" />
-        <circle cx="76" cy="86" r="2.6" fill={dark} />
-      </g>),
+      node: (
+        <g>
+          <circle cx="132" cy="122" r="15" fill="none" stroke={shade} strokeWidth="3.5" opacity="0.85" />
+          <circle cx="132" cy="122" r="6" fill={shade} opacity="0.5" />
+          <path d="M102 108 Q124 118 120 140" fill="none" stroke="#e3cdb2" strokeWidth="8" strokeLinecap="round" />
+          <path d="M88 92 C110 96 124 116 120 140 C117 158 100 168 86 160 C72 152 68 132 76 114 C80 102 80 94 88 92 Z" fill="#f0e2d4" />
+          <circle cx="82" cy="84" r="25" fill="#f4e7d8" />
+          <ellipse cx="90" cy="72" rx="11" ry="8" fill="#cbb59f" opacity="0.3" />
+          <path d="M64 84 Q69 88 74 85" fill="none" stroke="#4a3a30" strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="70" cy="96" r="5.5" fill="#e8a7a0" opacity="0.55" />
+          <path d="M92 118 Q80 126 80 138" fill="none" stroke="#e3cdb2" strokeWidth="9" strokeLinecap="round" />
+          <path d="M98 150 Q116 156 128 146" fill="none" stroke="#f0e2d4" strokeWidth="11" strokeLinecap="round" />
+        </g>
+      ),
     },
+    { from: 8, to: 13, node: <BabyFigure headScale={1.18} /> },
+    { from: 14, to: 23, node: <BabyFigure headScale={1.06} chubby={0.4} /> },
+    { from: 24, to: 33, node: <BabyFigure chubby={0.8} /> },
     {
-      from: 8, to: 13,
-      node: (<g>
-        <path d="M92 96 Q122 108 118 140 Q116 154 102 156" {...limb} strokeWidth="24" />
-        <path d="M104 116 Q122 124 128 138" {...limb} strokeWidth="9" />
-        <path d="M106 140 Q122 148 134 144" {...limb} strokeWidth="9" />
-        <circle cx="76" cy="76" r="27" fill={skin} />
-        <ellipse cx="68" cy="68" rx="13" ry="10" fill={shade} opacity="0.45" />
-        <circle cx="66" cy="78" r="3" fill={dark} />
-        <path d="M58 92 Q66 97 74 94" fill="none" stroke={shade} strokeWidth="2.5" strokeLinecap="round" />
-      </g>),
-    },
-    {
-      from: 14, to: 23,
-      node: (<g>
-        <path d="M90 92 Q126 102 124 136 Q122 158 98 160" {...limb} strokeWidth="30" />
-        <ellipse cx="108" cy="128" rx="17" ry="21" fill={shade} opacity="0.35" transform="rotate(-18 108 128)" />
-        <path d="M100 108 Q84 118 82 134" {...limb} strokeWidth="11" />
-        <path d="M108 150 Q128 160 142 150" {...limb} strokeWidth="12" />
-        <path d="M142 150 Q150 138 146 126" {...limb} strokeWidth="10" />
-        <circle cx="72" cy="70" r="28" fill={skin} />
-        <ellipse cx="63" cy="61" rx="14" ry="10" fill={shade} opacity="0.45" />
-        <circle cx="61" cy="72" r="3.2" fill={dark} />
-        <path d="M52 86 Q60 91 68 88" fill="none" stroke={shade} strokeWidth="2.5" strokeLinecap="round" />
-        <ellipse cx="82" cy="76" rx="5" ry="7" fill={shade} opacity="0.6" />
-      </g>),
-    },
-    {
-      from: 24, to: 33,
-      node: (<g>
-        <path d="M88 96 Q132 92 140 126 Q146 156 112 164 Q88 168 78 150" {...limb} strokeWidth="34" />
-        <ellipse cx="112" cy="132" rx="19" ry="23" fill={shade} opacity="0.35" transform="rotate(-24 112 132)" />
-        <path d="M96 112 Q80 122 80 138" {...limb} strokeWidth="12" />
-        <path d="M104 154 Q124 140 142 146" {...limb} strokeWidth="14" />
-        <path d="M142 146 Q154 132 148 116" {...limb} strokeWidth="11" />
-        <circle cx="66" cy="82" r="30" fill={skin} />
-        <ellipse cx="56" cy="72" rx="15" ry="11" fill={shade} opacity="0.45" />
-        <path d="M50 84 Q56 88 62 85" fill="none" stroke={dark} strokeWidth="2.6" strokeLinecap="round" />
-        <path d="M48 98 Q56 103 64 100" fill="none" stroke={shade} strokeWidth="2.5" strokeLinecap="round" />
-        <ellipse cx="78" cy="88" rx="5.5" ry="7.5" fill={shade} opacity="0.6" />
-      </g>),
-    },
-    {
+      // Head-down near term (weeks 34-40)
       from: 34, to: 40,
-      node: (<g>
-        <path d="M96 116 Q138 108 140 76 Q141 48 112 42 Q88 38 78 56" {...limb} strokeWidth="34" />
-        <ellipse cx="114" cy="82" rx="19" ry="23" fill={shade} opacity="0.35" transform="rotate(20 114 82)" />
-        <path d="M98 102 Q82 96 76 82" {...limb} strokeWidth="12" />
-        <path d="M104 52 Q124 64 142 56" {...limb} strokeWidth="14" />
-        <path d="M142 56 Q154 68 150 84" {...limb} strokeWidth="11" />
-        <circle cx="76" cy="132" r="31" fill={skin} />
-        <ellipse cx="66" cy="122" rx="15" ry="11" fill={shade} opacity="0.45" />
-        <path d="M58 134 Q64 138 70 135" fill="none" stroke={dark} strokeWidth="2.6" strokeLinecap="round" />
-        <path d="M56 148 Q64 153 72 150" fill="none" stroke={shade} strokeWidth="2.5" strokeLinecap="round" />
-        <ellipse cx="88" cy="138" rx="5.5" ry="7.5" fill={shade} opacity="0.6" />
-      </g>),
+      node: (
+        <g transform="rotate(138 100 104)">
+          <BabyFigure chubby={1} />
+        </g>
+      ),
     },
   ];
   return (

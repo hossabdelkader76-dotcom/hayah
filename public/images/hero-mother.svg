@@ -1,16 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img" aria-label="Mother holding her baby">
-  <rect width="400" height="480" fill="#fff7f8"/>
-  <path d="M40 480V210a160 160 0 0 1 320 0v270Z" fill="#fbe9ed"/>
-  <path d="M90 480V225a110 110 0 0 1 220 0v255Z" fill="#ffffff"/>
-  <circle cx="200" cy="150" r="34" fill="#e8b3c0"/>
-  <path d="M200 118c-26 0-40 20-40 46 0 30 14 52 40 52s40-22 40-52c0-26-14-46-40-46Z" fill="#8a5a64"/>
-  <circle cx="200" cy="162" r="26" fill="#f6d7c3"/>
-  <path d="M200 196c-52 0-78 44-78 108v176h156V304c0-64-26-108-78-108Z" fill="#cf7d92"/>
-  <path d="M128 330c22 34 48 50 78 50 24 0 46-10 62-30l-14-26c-14 16-30 24-48 24-22 0-42-12-58-34Z" fill="#e8b3c0"/>
-  <ellipse cx="212" cy="322" rx="46" ry="34" transform="rotate(-18 212 322)" fill="#ffffff"/>
-  <circle cx="176" cy="300" r="17" fill="#f6d7c3"/>
-  <path d="M176 286c8-6 18-4 22 4-7 2-15 1-22-4Z" fill="#8a5a64"/>
-  <path d="M196 330c14 4 30 2 42-6" stroke="#e8b3c0" stroke-width="5" stroke-linecap="round" fill="none"/>
-  <path d="M92 420c-10-26 2-48 24-58 2 24-6 44-24 58Z" fill="#e8b3c0" opacity=".7"/>
-  <path d="M308 420c10-26-2-48-24-58-2 24 6 44 24 58Z" fill="#e8b3c0" opacity=".7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img" aria-label="Pregnant mother cradling her belly">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6f7"/><stop offset="1" stop-color="#fdecef"/>
+    </linearGradient>
+    <linearGradient id="dress" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d98aa0"/><stop offset=".55" stop-color="#c56b87"/><stop offset="1" stop-color="#a94f6e"/>
+    </linearGradient>
+    <linearGradient id="hijab" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a5a72"/><stop offset="1" stop-color="#6d4259"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".45" r=".55">
+      <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="480" fill="url(#bg)"/>
+  <path d="M36 480V216a164 164 0 0 1 328 0v264Z" fill="#f9dde4"/>
+  <path d="M74 480V232a126 126 0 0 1 252 0v248Z" fill="#fff"/>
+  <circle cx="200" cy="238" r="128" fill="url(#glow)"/>
+  <!-- sparkles / hearts -->
+  <g fill="#e5a3b5">
+    <path d="M86 150c-6-10-24-6-24 5 0 9 12 14 24 24 12-10 24-15 24-24 0-11-18-15-24-5Z" opacity=".8"/>
+    <path d="M318 118c-4-7-17-4-17 4 0 6 8 10 17 17 9-7 17-11 17-17 0-8-13-11-17-4Z" opacity=".7"/>
+    <circle cx="104" cy="250" r="4"/><circle cx="310" cy="230" r="5" opacity=".7"/><circle cx="292" cy="310" r="3.5"/>
+    <path d="M120 108l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+    <path d="M286 168l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4Z"/>
+  </g>
+  <!-- plants -->
+  <g stroke="#9db894" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M62 480c0-34 4-58 16-78"/><path d="M338 480c0-34-4-58-16-78"/>
+  </g>
+  <g fill="#b7cba9">
+    <path d="M78 402c-18-4-28-18-28-36 18 2 30 14 28 36Z"/>
+    <path d="M72 432c-18 0-32-10-36-28 18-2 32 8 36 28Z"/>
+    <path d="M322 402c18-4 28-18 28-36-18 2-30 14-28 36Z"/>
+    <path d="M328 432c18 0 32-10 36-28-18-2-32 8-36 28Z"/>
+  </g>
+  <!-- ground shadow -->
+  <ellipse cx="205" cy="452" rx="96" ry="14" fill="#eec3cd"/>
+  <!-- hijab back drape -->
+  <path d="M214 52c-34 0-58 26-58 60 0 26 10 46 24 60-8 18-10 38-4 56 3 10 16 13 24 6l52-8c10 2 20-5 22-15 6-34 2-72-14-104-11-31-26-55-46-55Z" fill="url(#hijab)"/>
+  <!-- dress: side profile, pregnant belly to the left -->
+  <path d="M216 166
+           C192 172 176 192 170 218
+           C146 238 134 268 142 298
+           C148 324 168 340 192 346
+           C180 378 164 412 150 446
+           L270 446
+           C264 396 260 346 258 298
+           C256 248 246 204 230 180
+           C226 172 222 166 216 166 Z" fill="url(#dress)"/>
+  <path d="M258 298c2 48 6 98 12 148h-36c-4-54-4-106 2-152Z" fill="#9c4665" opacity=".45"/>
+  <!-- belly highlight -->
+  <ellipse cx="168" cy="282" rx="24" ry="38" fill="#fff" opacity=".16" transform="rotate(14 168 282)"/>
+  <g fill="#fff" opacity=".28">
+    <circle cx="196" cy="392" r="4"/><circle cx="228" cy="414" r="4"/><circle cx="188" cy="428" r="3.4"/>
+    <circle cx="238" cy="376" r="3.4"/><circle cx="214" cy="362" r="3"/>
+  </g>
+  <!-- far arm under belly -->
+  <path d="M232 200c-26 26-40 58-42 94" fill="none" stroke="#b95f7d" stroke-width="24" stroke-linecap="round"/>
+  <path d="M190 294c-8 16-6 30 4 40" fill="none" stroke="#b95f7d" stroke-width="20" stroke-linecap="round"/>
+  <!-- near arm cradling belly -->
+  <path d="M222 192c-30 24-46 56-50 92" fill="none" stroke="#cf7d92" stroke-width="26" stroke-linecap="round"/>
+  <path d="M172 284c-10 14-12 28-6 40" fill="none" stroke="#cf7d92" stroke-width="21" stroke-linecap="round"/>
+  <!-- hands on belly -->
+  <ellipse cx="162" cy="322" rx="17" ry="12" fill="#f2c9a8" transform="rotate(-24 162 322)"/>
+  <path d="M150 314q11 8 25 6M152 324q11 7 23 5" stroke="#d9a37e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="196" cy="340" rx="16" ry="11" fill="#f2c9a8" transform="rotate(16 196 340)"/>
+  <path d="M184 336q11 6 24 2" stroke="#d9a37e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="234" cy="132" rx="36" ry="60" fill="url(#hijab)"/>
+  <!-- face -->
+  <ellipse cx="198" cy="116" rx="31" ry="39" fill="#f6d3ae"/>
+  
+  <!-- hijab frame over face edges + front drape -->
+  <path d="M166 104c6-30 28-48 54-46 24 2 42 20 48 46" fill="none" stroke="url(#hijab)" stroke-width="17" stroke-linecap="round"/>
+  <path d="M162 140c-6 26-4 52 6 76 3 9 15 11 22 5-10-24-13-50-9-76Z" fill="url(#hijab)"/>
+  <path d="M238 146c10 24 13 50 9 76 8 3 17-2 19-11 5-30 1-62-12-88Z" fill="url(#hijab)"/>
+  <path d="M176 84c16-18 42-24 64-14M172 150c-3 20-1 40 6 58M252 150c3 20 1 40-4 56" stroke="#5d3549" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
+  <!-- face details -->
+  <path d="M186 112q6 5 13 2" stroke="#5b3a44" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M184 102q7-3 14 0" stroke="#8a5a64" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M184 136q6 5 13 3" stroke="#b96a7c" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="192" cy="127" r="7" fill="#eda9a4" opacity=".65"/>
+  <!-- shoes -->
+  <path d="M168 446h34c8 0 12 4 12 9H160c0-5 3-9 8-9Z" fill="#6d4259"/>
+  <path d="M222 446h34c8 0 12 4 12 9h-54c0-5 3-9 8-9Z" fill="#7d4c63"/>
 </svg>

@@ -7,7 +7,7 @@ type Theme = "light" | "dark";
 const english: Record<string, string> = {
   "احجزي موعدك، تابعي حملك أسبوعاً بأسبوع، واحتفظي بأشعتك وتقاريرك في مكان آمن — بخصوصية كاملة وبدون انتظار.": "Book your appointment, follow your pregnancy week by week, and keep your scans and reports in one safe place — fully private, no waiting.",
   "القسم تحت إدارة د. أشرقت · د. محمد حسام · د. يوسف نبيل": "Department under the management of Dr. Ashraqat · Dr. Mohamed Hossam · Dr. Youssef Nabeel",
-  "أم تحمل مولودها — رسم توضيحي": "Mother holding her baby — illustration",
+  "أم حامل تحتضن بطنها — رسم توضيحي": "Pregnant mother cradling her belly — illustration",
   "رعايتنا لكِ": "Our care for you",
   "متابعة الحمل والولادة": "Pregnancy & birth care",
   "متابعة أسبوع بأسبوع، سونار، وخطة ولادة واضحة من أول زيارة لحد ما تشوفي مولودك.": "Week-by-week follow-up, ultrasound, and a clear birth plan from your first visit until you meet your baby.",

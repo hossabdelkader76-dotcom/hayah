@@ -232,7 +232,7 @@ function Index() {
           >
             <img
               src="/images/hero-mother.svg"
-              alt={t("أم تحمل مولودها — رسم توضيحي")}
+              alt={t("أم حامل تحتضن بطنها — رسم توضيحي")}
               className="w-full rounded-[2rem] border bg-card shadow-soft"
             />
             <div className="absolute -start-4 bottom-4 flex items-center gap-3 rounded-2xl bg-card p-3 pe-5 shadow-soft">
