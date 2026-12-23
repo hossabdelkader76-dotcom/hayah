@@ -17,6 +17,13 @@ import { ScheduleManager } from "@/components/ScheduleManager";
 import type { DoctorView } from "@/lib/clinic-data";
 
 import { createStaffAccount, type CreateStaffResult, type StaffRole } from "@/lib/staff.functions";
+import { deletePatient } from "@/lib/patient-admin.functions";
+import { Trash2 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import type { PatientView } from "@/lib/clinic-data";
 
 export const Route = createFileRoute("/admin")({
   beforeLoad: () => requireRole("admin"),
@@ -207,6 +214,51 @@ function ScheduleAdminPanel({ doctors }: { doctors: DoctorView[] }) {
         </>
       )}
     </Panel>
+  );
+}
+
+/** Admin deletes a patient (record, appointments, bills, files, account). */
+function DeletePatientButton({ patient }: { patient: PatientView }) {
+  const { language } = usePreferences();
+  const qc = useQueryClient();
+  const ar = language === "ar";
+  const name = displayName(patient.name, patient.nameEn, language);
+  const mutation = useMutation({
+    mutationFn: () => deletePatient({ data: { patientId: patient.id } }),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف المريضة." : "Patient deleted.");
+      void qc.invalidateQueries({ queryKey: ["clinic"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : ar ? "تعذر حذف المريضة." : "Couldn't delete the patient."),
+  });
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <button type="button" disabled={mutation.isPending} className="inline-flex items-center gap-1.5 rounded-full border border-destructive/50 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60">
+          <Trash2 className="size-3.5" /> {ar ? "حذف" : "Delete"}
+        </button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{ar ? `حذف المريضة ${name}؟` : `Delete patient ${name}?`}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {ar
+              ? "سيتم حذف ملف المريضة ومواعيدها وفواتيرها وملفاتها وحساب دخولها نهائياً، ولا يمكن التراجع عن هذا الإجراء."
+              : "This permanently deletes the patient's record, appointments, bills, files and login account. This cannot be undone."}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{ar ? "إلغاء" : "Cancel"}</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={mutation.isPending}
+            onClick={() => mutation.mutate()}
+            className="bg-destructive text-white hover:bg-destructive/90"
+          >
+            {mutation.isPending ? (ar ? "جاري الحذف..." : "Deleting...") : ar ? "حذف نهائي" : "Delete permanently"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
@@ -512,7 +564,7 @@ function Admin() {
               <DataEmpty message="لا توجد نتائج مطابقة." />
             ) : (
               <Table
-                head={["الاسم", "السن", "الحالة", "الطبيب", "الغرفة", "الفاتورة", "المتبقي"]}
+                head={["الاسم", "السن", "الحالة", "الطبيب", "الغرفة", "الفاتورة", "المتبقي", ""]}
                 rows={filteredPatients.map((p) => [
                   <b key="n">{displayName(p.name, p.nameEn, language)}</b>,
                   p.age ?? t("غير مسجل"),
@@ -521,6 +573,7 @@ function Admin() {
                   p.room ? t(p.room) : t("غير مسجل"),
                   egp(billTotal(p.bills), language),
                   egp(billDue(p.bills), language),
+                  <DeletePatientButton key="del" patient={p} />,
                 ])}
               />
             )}
