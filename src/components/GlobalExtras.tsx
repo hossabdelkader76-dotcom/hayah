@@ -43,7 +43,7 @@ export function GlobalExtras() {
   const redFlags = ar
     ? ["نزيف مهبلي", "نزول ماء الجنين", "قلة أو توقف حركة الجنين", "صداع شديد أو زغللة في النظر", "ألم شديد بالبطن أو تقلصات منتظمة قبل الأسبوع 37", "تورم مفاجئ بالوجه واليدين", "حرارة عالية أو قيء مستمر"]
     : ["Vaginal bleeding", "Leaking amniotic fluid", "Reduced or absent baby movements", "Severe headache or blurred vision", "Severe abdominal pain or regular contractions before week 37", "Sudden swelling of face and hands", "High fever or persistent vomiting"];
-  const phone = clinicContact.phones[0]!.replaceAll(" ", "");
+  const phone = clinicContact.emergencyPhone!.replaceAll(" ", "");
 
   return (
     <>
@@ -106,7 +106,7 @@ export function GlobalExtras() {
               {redFlags.map((f) => <li key={f}>{f}</li>)}
             </ul>
             <a href={`tel:${phone}`} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-destructive px-6 py-3 font-bold text-white hover:opacity-90">
-              <Phone className="size-5" /> {ar ? "اتصلي بينا دلوقتي" : "Call us now"} <span dir="ltr">{clinicContact.phones[0]}</span>
+              <Phone className="size-5" /> {ar ? "اتصلي بينا دلوقتي" : "Call us now"} <span dir="ltr">{clinicContact.emergencyPhone}</span>
             </a>
             <p className="mt-3 text-center text-xs text-muted-foreground">{ar ? clinicContact.emergency : "Birth emergencies: 24 hours"}</p>
           </div>

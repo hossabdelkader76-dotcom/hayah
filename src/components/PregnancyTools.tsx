@@ -44,7 +44,7 @@ export function PregnancyTools() {
   useEffect(() => { try { localStorage.setItem("hayah-contractions", JSON.stringify(contractions.slice(-30))); } catch { /* ignore */ } }, [contractions]);
 
   const assessment = assessContractions(contractions);
-  const clinicPhone = clinicContact.phones[0]!.replaceAll(" ", "");
+  const clinicPhone = clinicContact.emergencyPhone!.replaceAll(" ", "");
   const statsLine = [
     assessment.avgDurationSec !== null ? (ar ? `متوسط مدة الطلقة ${assessment.avgDurationSec} ثانية` : `Average duration ${assessment.avgDurationSec}s`) : null,
     assessment.avgIntervalMin !== null ? (ar ? `كل ${assessment.avgIntervalMin} دقيقة تقريباً` : `about every ${assessment.avgIntervalMin} min`) : null,
@@ -142,7 +142,7 @@ export function PregnancyTools() {
             <p className="mt-1.5">{ar ? "دي إرشادات عامة مش تشخيص؛ لو الطلق بيزيد أو بيقرب من بعضه ما تستنيش." : "This is general guidance, not a diagnosis; if contractions get stronger or closer together, do not wait."}</p>
             <p className="mt-1.5 font-medium">{redFlags}</p>
             <a href={`tel:${clinicPhone}`} className="mt-3 flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-bold text-primary-foreground hover:bg-primary/90">
-              <Phone className="size-4" /> {ar ? "اتصلي بينا" : "Call us"} <span dir="ltr">{clinicContact.phones[0]}</span>
+              <Phone className="size-4" /> {ar ? "اتصلي بينا" : "Call us"} <span dir="ltr">{clinicContact.emergencyPhone}</span>
             </a>
           </div>
         )}

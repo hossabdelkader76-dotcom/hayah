@@ -97,7 +97,7 @@ export function ContactSection() {
               </a>
             </li>
             <li className="flex items-center gap-3 font-medium text-foreground">
-              <Siren className="size-4 shrink-0 text-primary" /> {t(clinicContact.emergency)}
+              <Siren className="size-4 shrink-0 text-primary" /> {t(clinicContact.emergency)} — <a href={`tel:${clinicContact.emergencyPhone}`} dir="ltr" className="font-medium text-primary hover:underline">{clinicContact.emergencyPhone}</a>
             </li>
           </ul>
           <p className="mt-4 text-xs text-muted-foreground">
