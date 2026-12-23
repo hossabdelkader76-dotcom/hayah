@@ -24,6 +24,7 @@ import {
   type ProfileFormInput,
 } from "@/lib/booking";
 import type { DoctorView, PatientView, ServiceView } from "@/lib/clinic-data";
+import { fetchInsurance, priceForService } from "@/lib/insurance";
 
 /**
  * Patient self-booking: complete profile -> purpose/service -> doctor ->
@@ -183,6 +184,11 @@ export function BookingSection({
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [bookedSummary, setBookedSummary] = useState<string | null>(null);
 
+  const insuranceQuery = useQuery({
+    queryKey: ["clinic", "insurance", patientId],
+    queryFn: () => fetchInsurance(patientId),
+    enabled: !!patientId,
+  });
   const busyQuery = useQuery({
     queryKey: ["clinic", "busy-slots", doctorId],
     queryFn: () => fetchBusySlots(doctorId!),
@@ -476,7 +482,22 @@ export function BookingSection({
                       <span className="font-medium">{t(s.name)}</span>
                       {s.available ? (
                         <span className="block text-sm font-semibold text-primary">
-                          {egp(s.price, language)}
+                          {(() => {
+                            const bd = priceForService(insuranceQuery.data, s);
+                            return bd.discountAmount > 0 ? (
+                              <>
+                                <span className="me-2 font-normal text-muted-foreground line-through">
+                                  {egp(bd.original, language)}
+                                </span>
+                                {egp(bd.final, language)}
+                                <span className="ms-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs">
+                                  {t("خصم التأمين")} {bd.discountPercent}%
+                                </span>
+                              </>
+                            ) : (
+                              egp(bd.final, language)
+                            );
+                          })()}
                         </span>
                       ) : (
                         <span className="block text-sm font-semibold text-destructive">
@@ -598,10 +619,35 @@ export function BookingSection({
                   <dt className="text-muted-foreground">{t("سبب الزيارة")}</dt>
                   <dd className="font-medium">
                     {purpose === "service" && service
-                      ? `${t(service.name)} — ${egp(service.price, language)}`
+                      ? t(service.name)
                       : t(DEPARTMENT_VISIT_PURPOSE)}
                   </dd>
                 </div>
+                {purpose === "service" && service && (() => {
+                  const bd = priceForService(insuranceQuery.data, service);
+                  return (
+                    <>
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-muted-foreground">{t("السعر الأصلي")}</dt>
+                        <dd className="font-medium">{egp(bd.original, language)}</dd>
+                      </div>
+                      {bd.discountAmount > 0 && (
+                        <div className="flex justify-between gap-3">
+                          <dt className="text-muted-foreground">
+                            {t("خصم التأمين")} ({bd.discountPercent}%)
+                          </dt>
+                          <dd className="font-medium text-primary">
+                            -{egp(bd.discountAmount, language)}
+                          </dd>
+                        </div>
+                      )}
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-muted-foreground">{t("المبلغ النهائي")}</dt>
+                        <dd className="font-bold text-primary">{egp(bd.final, language)}</dd>
+                      </div>
+                    </>
+                  );
+                })()}
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">{t("الطبيب")}</dt>
                   <dd className="font-medium">{displayName(doctor.name, doctor.nameEn, language)}</dd>

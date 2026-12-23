@@ -10,6 +10,8 @@ import { PregnancyWeekView } from "@/components/PregnancyWeekView";
 import { PregnancyTools } from "@/components/PregnancyTools";
 import { ScansPanel } from "@/components/ScansPanel";
 import { BookingSection } from "@/components/BookingSection";
+import { PatientInsurancePanel } from "@/components/InsurancePanels";
+import { fetchInsurance, priceForService } from "@/lib/insurance";
 import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
 import { OnboardingTour } from "@/components/OnboardingTour";
 import { egp } from "@/data/clinic";
@@ -54,6 +56,11 @@ function PatientPage() {
   const nextVisitLabel =
     p?.nextVisit ?? (nextAppointment ? appointmentDate(nextAppointment.startsAt) : null);
   const suggested = p ? articleForCondition(p.status ?? "") : undefined;
+  const insurance = useQuery({
+    queryKey: ["clinic", "insurance", p?.id],
+    queryFn: () => fetchInsurance(p!.id),
+    enabled: !!p,
+  });
 
   return (
     <Shell
@@ -109,6 +116,7 @@ function PatientPage() {
           <PregnancyWeekView initialWeek={p.pregnancyWeek} />
           <PregnancyTools />
           <PatientCard p={p} />
+          <PatientInsurancePanel patientId={p.id} readOnly={isAdmin} />
           <div data-tour="files">
             <ScansPanel patientId={p.id} canDelete={isAdmin} />
           </div>
@@ -173,20 +181,27 @@ function PatientPage() {
           <div data-tour="prices">
           <Panel title="قائمة أسعار الخدمات">
             <Table
-              head={["الخدمة", "السعر"]}
-              rows={data.services.map((s) => [
-                <span key="n" className={s.available ? "" : "opacity-60"}>
-                  {t(s.name)}
-                  {!s.available && (
-                    <span className="ms-2 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">
-                      {t("غير متاحة حالياً")}
-                    </span>
-                  )}
-                </span>,
-                <b key="p" className={s.available ? "text-primary" : "text-muted-foreground line-through"}>
-                  {egp(s.price, language)}
-                </b>,
-              ])}
+              head={["الخدمة", "السعر الأصلي", "خصم التأمين", "المبلغ النهائي"]}
+              rows={data.services.map((s) => {
+                const bd = priceForService(insurance.data, s);
+                return [
+                  <span key="n" className={s.available ? "" : "opacity-60"}>
+                    {t(s.name)}
+                    {!s.available && (
+                      <span className="ms-2 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">
+                        {t("غير متاحة حالياً")}
+                      </span>
+                    )}
+                  </span>,
+                  egp(bd.original, language),
+                  bd.discountAmount > 0
+                    ? `-${egp(bd.discountAmount, language)} (${bd.discountPercent}%)`
+                    : "—",
+                  <b key="p" className={s.available ? "text-primary" : "text-muted-foreground line-through"}>
+                    {egp(bd.final, language)}
+                  </b>,
+                ];
+              })}
             />
           </Panel>
           </div>

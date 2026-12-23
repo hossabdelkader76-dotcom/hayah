@@ -14,6 +14,7 @@ import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelA
 import { usePreferences } from "@/components/Preferences";
 import { displayName, displaySpecialty } from "@/lib/display-name";
 import { ScheduleManager } from "@/components/ScheduleManager";
+import { InsuranceAdminPanel } from "@/components/InsurancePanels";
 import { Switch } from "@/components/ui/switch";
 import type { DoctorView } from "@/lib/clinic-data";
 
@@ -575,6 +576,7 @@ function Admin() {
           </Panel>
           <ScheduleAdminPanel doctors={data.doctors} />
           <ServicesAdminPanel services={data.services} />
+          <InsuranceAdminPanel services={data.services} />
           <div className="grid gap-6 md:grid-cols-2">
             <Panel title="التمريض">
               <Table

@@ -40,10 +40,19 @@ export function PatientCard({ p }: { p: PatientView }) {
         <p className="text-sm text-muted-foreground">{t("لا توجد فواتير بعد.")}</p>
       ) : (
         <Table
-          head={["الخدمة", "السعر", "الحالة"]}
+          head={["الخدمة", "السعر الأصلي", "خصم التأمين", "المبلغ النهائي", "الحالة"]}
           rows={p.bills.map((b) => [
-            t(b.service),
-            egp(b.price, language),
+            <span key="s">
+              {t(b.service)}
+              {b.insuranceName && (
+                <span className="block text-xs text-muted-foreground">{b.insuranceName}</span>
+              )}
+            </span>,
+            egp(b.originalPrice, language),
+            b.discountAmount > 0
+              ? `-${egp(b.discountAmount, language)} (${b.discountPercent}%)`
+              : "—",
+            <b key="f">{egp(b.price, language)}</b>,
             b.paid ? t("مدفوع") : <span className="text-destructive">{t("غير مدفوع")}</span>,
           ])}
         />

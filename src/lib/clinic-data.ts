@@ -38,7 +38,17 @@ export type DoctorView = {
   schedule: ScheduleSlot[];
 };
 
-export type BillView = { id: string; service: string; price: number; paid: boolean };
+export type BillView = {
+  id: string;
+  service: string;
+  /** Final payable amount (after insurance discount). */
+  price: number;
+  originalPrice: number;
+  discountPercent: number;
+  discountAmount: number;
+  insuranceName: string | null;
+  paid: boolean;
+};
 
 export type PatientView = {
   id: string;
@@ -188,7 +198,16 @@ export function mapPatient(
     vitals: { bp: row.bp, pulse: row.pulse, temp: row.temp, weight: row.weight },
     bills: bills
       .filter((b) => b.patient_id === row.id)
-      .map((b) => ({ id: b.id, service: b.service, price: Number(b.price) || 0, paid: b.paid })),
+      .map((b) => ({
+        id: b.id,
+        service: b.service,
+        price: Number(b.price) || 0,
+        originalPrice: Number(b.original_price ?? b.price) || 0,
+        discountPercent: Number(b.discount_percent) || 0,
+        discountAmount: Number(b.discount_amount) || 0,
+        insuranceName: b.insurance_name ?? null,
+        paid: b.paid,
+      })),
   };
 }
 

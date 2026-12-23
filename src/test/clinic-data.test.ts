@@ -66,6 +66,13 @@ const bill = (id: string, price: number, paid: boolean): BillRow => ({
   patient_id: "pat-new",
   service: "كشف عادي",
   price,
+  original_price: price,
+  discount_percent: 0,
+  discount_amount: 0,
+  insurance_company_id: null,
+  insurance_name: null,
+  service_id: null,
+  appointment_id: null,
   paid,
   created_at: "2026-12-17T08:30:00Z",
 });

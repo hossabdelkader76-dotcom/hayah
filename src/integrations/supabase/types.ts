@@ -71,29 +71,50 @@ export type Database = {
       }
       bills: {
         Row: {
+          appointment_id: string | null
           created_at: string
+          discount_amount: number
+          discount_percent: number
           id: string
+          insurance_company_id: string | null
+          insurance_name: string | null
+          original_price: number | null
           paid: boolean
           patient_id: string
           price: number
           service: string
+          service_id: string | null
         }
         ComputedFields: never
         Insert: {
+          appointment_id?: string | null
           created_at?: string
+          discount_amount?: number
+          discount_percent?: number
           id?: string
+          insurance_company_id?: string | null
+          insurance_name?: string | null
+          original_price?: number | null
           paid?: boolean
           patient_id: string
           price?: number
           service: string
+          service_id?: string | null
         }
         Update: {
+          appointment_id?: string | null
           created_at?: string
+          discount_amount?: number
+          discount_percent?: number
           id?: string
+          insurance_company_id?: string | null
+          insurance_name?: string | null
+          original_price?: number | null
           paid?: boolean
           patient_id?: string
           price?: number
           service?: string
+          service_id?: string | null
         }
         Relationships: [
           {
@@ -104,6 +125,75 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      insurance_companies: {
+        Row: {
+          active: boolean
+          created_at: string
+          default_discount_percent: number
+          id: string
+          name_ar: string
+          name_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          default_discount_percent?: number
+          id?: string
+          name_ar: string
+          name_en?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          default_discount_percent?: number
+          id?: string
+          name_ar?: string
+          name_en?: string
+        }
+        Relationships: []
+      }
+      insurance_service_discounts: {
+        Row: { company_id: string; discount_percent: number; service_id: string }
+        ComputedFields: never
+        Insert: { company_id: string; discount_percent: number; service_id: string }
+        Update: { company_id?: string; discount_percent?: number; service_id?: string }
+        Relationships: []
+      }
+      patient_insurance: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          member_number: string
+          patient_id: string
+          plan_name: string
+          updated_at: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          member_number?: string
+          patient_id: string
+          plan_name?: string
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          member_number?: string
+          patient_id?: string
+          plan_name?: string
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Relationships: []
       }
       contact_messages: {
         Row: {
