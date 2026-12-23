@@ -32,9 +32,40 @@ export function displayName(
   nameEn: string | null | undefined,
   language: "ar" | "en",
 ): string {
-  if (!name) return nameEn ?? "";
-  if (language !== "en") return name;
-  return nameEn?.trim() || KNOWN_NAME_EN[name.trim()] || name;
+  const stored = name?.trim() ?? "";
+  const english = nameEn?.trim() ?? "";
+  if (language !== "en") return stored || english;
+  return english || KNOWN_NAME_EN[stored] || stored;
+}
+
+const DOCTOR_TITLE = /^(?:dr\.?|doctor|د\.?|الدكتور|الدكتورة)(?:\s+|$)/i;
+const ARABIC_TEXT = /[\u0600-\u06FF]/;
+
+/**
+ * Full doctor name for public cards. Doctors created by an admin may have
+ * only `name` (no `name_en` yet) or only an English name, so never render
+ * the language-specific column alone — fall back to whichever full name is
+ * stored, and add the Dr. / د. title when it is missing.
+ */
+export function displayDoctorName(
+  name: string | null | undefined,
+  nameEn: string | null | undefined,
+  language: "ar" | "en",
+): string {
+  const fullName = displayName(name, nameEn, language).trim();
+  if (!fullName) return language === "ar" ? "طبيب القسم" : "Department doctor";
+  if (DOCTOR_TITLE.test(fullName)) return fullName;
+  return ARABIC_TEXT.test(fullName) ? `د. ${fullName}` : `Dr. ${fullName}`;
+}
+
+/** Avatar initial taken from the displayed full name, title stripped. */
+export function doctorInitial(
+  name: string | null | undefined,
+  nameEn: string | null | undefined,
+  language: "ar" | "en",
+): string {
+  const withoutTitle = displayDoctorName(name, nameEn, language).replace(DOCTOR_TITLE, "");
+  return (withoutTitle.trim().charAt(0) || "د").toUpperCase();
 }
 
 /**

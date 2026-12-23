@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { doctors as fallbackDoctors, services, egp } from "@/data/clinic";
 import { fetchPublicDoctors, type PublicDoctor } from "@/lib/clinic-data";
+import { displayDoctorName, displaySpecialty, doctorInitial } from "@/lib/display-name";
 import { ContactSection } from "@/components/ContactSection";
 import { PreferencesBar, usePreferences } from "@/components/Preferences";
 
@@ -351,9 +352,9 @@ function Index() {
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {doctors.map((d) => (
               <article key={d.id} className="motion-card hover-grow rounded-3xl border bg-card p-6 text-center shadow-soft">
-                <span className="motion-icon mx-auto grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-primary">{(language === "ar" ? d.name : (d.nameEn ?? d.name)).replace(/^د\.\s*|^Dr\.\s*/, "").charAt(0)}</span>
-                <h3 className="mt-4 font-display text-xl font-bold">{language === "ar" ? d.name : d.nameEn}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{language === "ar" ? d.specialty : (d.specialtyEn ?? (d.specialty === "نساء وتوليد" ? "Obstetrics & Gynecology" : d.specialty))}</p>
+                <span className="motion-icon mx-auto grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-primary">{doctorInitial(d.name, d.nameEn, language)}</span>
+                <h3 className="mt-4 font-display text-xl font-bold">{displayDoctorName(d.name, d.nameEn, language)}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{displaySpecialty(d.specialty, d.specialtyEn, language, t)}</p>
               </article>
             ))}
           </div>

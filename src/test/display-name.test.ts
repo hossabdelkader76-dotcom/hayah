@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { displayName, displaySpecialty } from "@/lib/display-name";
+import {
+  displayDoctorName,
+  displayName,
+  displaySpecialty,
+  doctorInitial,
+} from "@/lib/display-name";
 
 describe("displayName", () => {
   it("shows the Arabic name in Arabic mode", () => {
@@ -22,6 +27,34 @@ describe("displayName", () => {
   it("falls back to the stored name when no English name exists", () => {
     expect(displayName("test1", null, "en")).toBe("test1");
     expect(displayName(null, null, "en")).toBe("");
+  });
+});
+
+describe("displayDoctorName", () => {
+  it("shows the full stored name in English mode when name_en is empty", () => {
+    expect(displayDoctorName("Saif Mohammad Wael", null, "en")).toBe("Dr. Saif Mohammad Wael");
+    expect(displayDoctorName("Saif Mohammad Wael", "", "en")).toBe("Dr. Saif Mohammad Wael");
+    expect(displayDoctorName("neblo", "  ", "en")).toBe("Dr. neblo");
+  });
+
+  it("adds the Arabic title when the stored Arabic name has none", () => {
+    expect(displayDoctorName("منى عبد الرحمن", null, "ar")).toBe("د. منى عبد الرحمن");
+    expect(displayDoctorName("منى عبد الرحمن", null, "en")).toBe("Dr. Mona Abdel Rahman");
+  });
+
+  it("keeps an existing title and falls back across languages", () => {
+    expect(displayDoctorName("د. منى عبد الرحمن", "Dr. Mona Abdel Rahman", "en")).toBe(
+      "Dr. Mona Abdel Rahman",
+    );
+    expect(displayDoctorName("", "Dr. Sara Fouad", "ar")).toBe("Dr. Sara Fouad");
+    expect(displayDoctorName(null, null, "en")).toBe("Department doctor");
+    expect(displayDoctorName(null, null, "ar")).toBe("طبيب القسم");
+  });
+
+  it("derives the avatar initial from the full displayed name", () => {
+    expect(doctorInitial("Saif Mohammad Wael", null, "en")).toBe("S");
+    expect(doctorInitial("د. منى عبد الرحمن", null, "ar")).toBe("م");
+    expect(doctorInitial(null, "Dr. Sara Fouad", "ar")).toBe("S");
   });
 });
 
