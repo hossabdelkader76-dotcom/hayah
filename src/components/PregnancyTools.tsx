@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Baby, CalendarHeart, Timer } from "lucide-react";
+import { Baby, CalendarHeart, Phone, Siren, Timer, TriangleAlert } from "lucide-react";
+import { clinicContact } from "@/data/clinic";
+import { assessContractions } from "@/lib/contraction-alert";
 import { usePreferences } from "@/components/Preferences";
 
 /**
@@ -40,6 +42,16 @@ export function PregnancyTools() {
     return () => { if (timer.current) clearInterval(timer.current); };
   }, [running]);
   useEffect(() => { try { localStorage.setItem("hayah-contractions", JSON.stringify(contractions.slice(-30))); } catch { /* ignore */ } }, [contractions]);
+
+  const assessment = assessContractions(contractions);
+  const clinicPhone = clinicContact.phones[0]!.replaceAll(" ", "");
+  const statsLine = [
+    assessment.avgDurationSec !== null ? (ar ? `متوسط مدة الطلقة ${assessment.avgDurationSec} ثانية` : `Average duration ${assessment.avgDurationSec}s`) : null,
+    assessment.avgIntervalMin !== null ? (ar ? `كل ${assessment.avgIntervalMin} دقيقة تقريباً` : `about every ${assessment.avgIntervalMin} min`) : null,
+  ].filter(Boolean).join(" · ");
+  const redFlags = ar
+    ? "لو فيه نزيف، نزول ماء، قلة حركة الجنين، ألم شديد، صداع شديد أو زغللة: روحي أقرب طوارئ فوراً مهما كان العدد."
+    : "Bleeding, leaking fluid, reduced baby movements, severe pain, severe headache or blurred vision: go to the nearest emergency department now, whatever the count.";
 
   const card = "rounded-3xl border bg-card p-5 shadow-soft";
   const btn = "rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90";
@@ -118,8 +130,37 @@ export function PregnancyTools() {
             );
           })}
         </ul>
-        {contractions.length >= 3 && (
-          <p className="mt-3 text-xs text-muted-foreground">{ar ? "لو الطلق كل 5 دقائق وبيستمر دقيقة لمدة ساعة، كلمينا أو روحي المستشفى." : "Contractions every 5 minutes, lasting 1 minute, for 1 hour: call us or come in."}</p>
+        {assessment.level === "watch" && (
+          <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">
+            {ar ? `سجلتي ${assessment.count} طلقة. كملي التوقيت: بعد 3 طلقات كلمينا أو تعالي للكشف، وبعد 5 طلقات تعالي فوراً.` : `${assessment.count} contraction(s) recorded. Keep timing: after 3, call us or come in for a checkup; after 5, come in immediately.`}
+          </p>
+        )}
+        {assessment.level === "call" && (
+          <div role="alert" className="mt-4 rounded-2xl border border-amber-500/50 bg-amber-500/10 p-4 text-sm leading-relaxed">
+            <p className="flex items-center gap-2 font-bold"><TriangleAlert className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />{ar ? `سجلتي ${assessment.count} طلقات — كلمينا أو تعالي للكشف` : `${assessment.count} contractions recorded — call us or come in for a checkup`}</p>
+            {statsLine && <p className="mt-1.5">{statsLine}.</p>}
+            <p className="mt-1.5">{ar ? "دي إرشادات عامة مش تشخيص؛ لو الطلق بيزيد أو بيقرب من بعضه ما تستنيش." : "This is general guidance, not a diagnosis; if contractions get stronger or closer together, do not wait."}</p>
+            <p className="mt-1.5 font-medium">{redFlags}</p>
+            <a href={`tel:${clinicPhone}`} className="mt-3 flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-bold text-primary-foreground hover:bg-primary/90">
+              <Phone className="size-4" /> {ar ? "اتصلي بينا" : "Call us"} <span dir="ltr">{clinicContact.phones[0]}</span>
+            </a>
+          </div>
+        )}
+        {assessment.level === "urgent" && (
+          <div role="alert" className="mt-4 rounded-2xl border border-destructive/60 bg-destructive/10 p-4 text-sm leading-relaxed">
+            <p className="flex items-center gap-2 font-bold text-destructive"><Siren className="size-5 shrink-0" />{ar ? `سجلتي ${assessment.count} طلقات — اتصلي بالإسعاف أو تعالي فوراً` : `${assessment.count} contractions recorded — call an ambulance or come in now`}</p>
+            {statsLine && <p className="mt-1.5">{statsLine}.</p>}
+            <p className="mt-1.5">{ar ? "قاعدة 5-1-1: طلقة كل 5 دقائق، بتستمر دقيقة، لمدة ساعة — دي علامة تتحركي للمستشفى على طول. لو إحنا قريبين منك تعالي علينا، ولو بعيد اتصلي بالإسعاف 123." : "The 5-1-1 rule: contractions every 5 minutes, lasting 1 minute, for 1 hour — time to head to hospital. If we are close, come to us; if not, call an ambulance (123)."}</p>
+            <p className="mt-1.5 font-medium">{redFlags}</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <a href="tel:123" className="flex items-center justify-center gap-2 rounded-full bg-destructive px-4 py-2.5 font-bold text-white hover:opacity-90">
+                <Siren className="size-4" /> {ar ? "الإسعاف 123" : "Ambulance 123"}
+              </a>
+              <a href={`tel:${clinicPhone}`} className="flex items-center justify-center gap-2 rounded-full border border-destructive/50 px-4 py-2.5 font-bold text-destructive hover:bg-destructive/10">
+                <Phone className="size-4" /> {ar ? "اتصلي بينا" : "Call us"}
+              </a>
+            </div>
+          </div>
         )}
       </div>
     </section>

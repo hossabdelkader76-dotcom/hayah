@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   X,
   BookOpen,
@@ -10,7 +10,8 @@ import {
   ShieldCheck,
   ArrowUpRight,
 } from "lucide-react";
-import { doctors, services, egp } from "@/data/clinic";
+import { doctors as fallbackDoctors, services, egp } from "@/data/clinic";
+import { fetchPublicDoctors, type PublicDoctor } from "@/lib/clinic-data";
 import { ContactSection } from "@/components/ContactSection";
 import { PreferencesBar, usePreferences } from "@/components/Preferences";
 
@@ -106,6 +107,23 @@ function Index() {
   const { session, role, loading, signOut } = useAuth();
   const { notice: searchNotice } = Route.useSearch();
   const [notice, setNotice] = useState<HomeNotice | null>(searchNotice ?? null);
+  // Live doctors from the DB: stats count + doctors section update
+  // automatically when an admin creates a doctor account.
+  const [liveDoctors, setLiveDoctors] = useState<PublicDoctor[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      void fetchPublicDoctors().then((rows) => {
+        if (!cancelled && rows && rows.length > 0) setLiveDoctors(rows);
+      }).catch(() => { /* keep fallback list */ });
+    };
+    load();
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    const interval = setInterval(load, 60_000);
+    return () => { cancelled = true; window.removeEventListener("focus", onFocus); clearInterval(interval); };
+  }, []);
+  const doctors = liveDoctors ?? fallbackDoctors.map((d) => ({ ...d, specialty: "نساء وتوليد", specialtyEn: "Obstetrics & Gynecology" }));
 
   return (
     <div className="flex min-h-screen flex-col bg-hero">
@@ -333,9 +351,9 @@ function Index() {
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {doctors.map((d) => (
               <article key={d.id} className="motion-card hover-grow rounded-3xl border bg-card p-6 text-center shadow-soft">
-                <span className="motion-icon mx-auto grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-primary">{(language === "ar" ? d.name : d.nameEn).replace(/^د\.\s*|^Dr\.\s*/, "").charAt(0)}</span>
+                <span className="motion-icon mx-auto grid size-16 place-items-center rounded-full bg-secondary font-display text-2xl font-bold text-primary">{(language === "ar" ? d.name : (d.nameEn ?? d.name)).replace(/^د\.\s*|^Dr\.\s*/, "").charAt(0)}</span>
                 <h3 className="mt-4 font-display text-xl font-bold">{language === "ar" ? d.name : d.nameEn}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{language === "ar" ? "استشاري النساء والتوليد" : "Obstetrics & gynecology consultant"}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{language === "ar" ? d.specialty : (d.specialtyEn ?? (d.specialty === "نساء وتوليد" ? "Obstetrics & Gynecology" : d.specialty))}</p>
               </article>
             ))}
           </div>

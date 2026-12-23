@@ -414,3 +414,47 @@ export async function fetchHomeCounts(): Promise<{ doctors: number; services: nu
     return null;
   return { doctors: doctors.count, services: services.count };
 }
+
+export interface PublicDoctor {
+  id: string;
+  name: string;
+  nameEn: string | null;
+  specialty: string;
+  specialtyEn: string | null;
+}
+
+/**
+ * Live doctor list for the public homepage, so the stats count and the
+ * doctors section update automatically when an admin creates a doctor
+ * account. Uses the public_doctors() RPC (migration 0010, name/specialty
+ * only); falls back to a direct read for signed-in visitors if the RPC is
+ * not applied yet. Returns null when neither works (caller keeps the
+ * static fallback list).
+ */
+export async function fetchPublicDoctors(): Promise<PublicDoctor[] | null> {
+  const rpc = await supabase.rpc("public_doctors" as never);
+  const rows = (rpc.data ?? null) as
+    | { id: string; name: string; name_en: string | null; specialty: string; specialty_en: string | null }[]
+    | null;
+  if (!rpc.error && rows) {
+    return rows.map((d) => ({
+      id: d.id,
+      name: d.name,
+      nameEn: d.name_en,
+      specialty: d.specialty,
+      specialtyEn: d.specialty_en,
+    }));
+  }
+  const direct = await supabase
+    .from("doctors")
+    .select("id, name, name_en, specialty, specialty_en")
+    .order("created_at", { ascending: true });
+  if (direct.error || !direct.data) return null;
+  return direct.data.map((d) => ({
+    id: d.id,
+    name: d.name,
+    nameEn: d.name_en,
+    specialty: d.specialty,
+    specialtyEn: d.specialty_en,
+  }));
+}
