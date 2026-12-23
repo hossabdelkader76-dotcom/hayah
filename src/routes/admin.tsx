@@ -9,11 +9,12 @@ import { requireRole, useAuth } from "@/lib/auth";
 import { Shell, Panel, Stat, Table, Pill } from "@/components/Shell";
 import { DataEmpty, DataError, DataLoading } from "@/components/DataState";
 import { egp } from "@/data/clinic";
-import { appointmentDate, appointmentTime, billDue, billTotal, fetchAdminData } from "@/lib/clinic-data";
+import { appointmentDate, appointmentTime, billDue, billTotal, fetchAdminData, updateService, validateServiceUpdate, type ServiceView } from "@/lib/clinic-data";
 import { AppointmentStatus, CancelAppointmentButton } from "@/components/CancelAppointment";
 import { usePreferences } from "@/components/Preferences";
 import { displayName, displaySpecialty } from "@/lib/display-name";
 import { ScheduleManager } from "@/components/ScheduleManager";
+import { Switch } from "@/components/ui/switch";
 import type { DoctorView } from "@/lib/clinic-data";
 
 import { createStaffAccount, type CreateStaffResult, type StaffRole } from "@/lib/staff.functions";
@@ -308,6 +309,73 @@ function DeleteDoctorButton({ doctor }: { doctor: DoctorView }) {
   );
 }
 
+/** Admin edits service prices and toggles availability (migration 0013). */
+function ServiceRowEditor({ service }: { service: ServiceView }) {
+  const { t } = usePreferences();
+  const qc = useQueryClient();
+  const [price, setPrice] = useState(String(service.price));
+  const [available, setAvailable] = useState(service.available);
+  // Re-sync when the row refetches after a save.
+  useEffect(() => { setPrice(String(service.price)); setAvailable(service.available); }, [service.price, service.available]);
+  const mutation = useMutation({
+    mutationFn: () => updateService(service.id, { price: Number(price), available }),
+    onSuccess: () => {
+      toast.success(t("تم حفظ الخدمة."));
+      void qc.invalidateQueries({ queryKey: ["clinic"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? t(e.message) : t("تعذر حفظ الخدمة.")),
+  });
+  const dirty = Number(price) !== service.price || available !== service.available;
+  return (
+    <li className={`flex flex-wrap items-center gap-3 py-3 ${available ? "" : "opacity-60"}`}>
+      <span className="min-w-36 flex-1 font-medium">{t(service.name)}</span>
+      <label className="flex items-center gap-2 text-sm">
+        <span className="text-muted-foreground">{t("السعر")}</span>
+        <input
+          type="number" min={0} step="any" inputMode="decimal" dir="ltr" value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          aria-label={`${t("السعر")} — ${t(service.name)}`}
+          className="w-28 rounded-xl border bg-background px-3 py-2 text-sm"
+        />
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <Switch checked={available} onCheckedChange={setAvailable} aria-label={`${t("متاحة")} — ${t(service.name)}`} />
+        <span>{available ? t("متاحة") : t("غير متاحة حالياً")}</span>
+      </label>
+      <button
+        type="button"
+        disabled={!dirty || mutation.isPending}
+        onClick={() => {
+          const invalid = validateServiceUpdate(Number(price));
+          if (invalid) { toast.error(t(invalid)); return; }
+          mutation.mutate();
+        }}
+        className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+      >
+        {t("حفظ")}
+      </button>
+    </li>
+  );
+}
+
+function ServicesAdminPanel({ services }: { services: ServiceView[] }) {
+  const { t } = usePreferences();
+  return (
+    <Panel title="الخدمات والأسعار">
+      <p className="mb-2 text-sm text-muted-foreground">
+        {t("عدّلي سعر أي خدمة وفعّليها أو وقّفيها. التغيير بيظهر في الصفحة الرئيسية والحجز على طول.")}
+      </p>
+      {services.length === 0 ? (
+        <DataEmpty message="لا توجد خدمات متاحة حالياً." />
+      ) : (
+        <ul className="divide-y">
+          {services.map((s) => <ServiceRowEditor key={s.id} service={s} />)}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
 function Admin() {
   const { language, t } = usePreferences();
   const mounted = useMounted();
@@ -506,18 +574,8 @@ function Admin() {
             <Link to="/library-admin" className="mt-3 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">{language === "ar" ? "مراجعة وقبول المقالات" : "Review & accept articles"}</Link>
           </Panel>
           <ScheduleAdminPanel doctors={data.doctors} />
+          <ServicesAdminPanel services={data.services} />
           <div className="grid gap-6 md:grid-cols-2">
-            <Panel title="قائمة الأسعار">
-              <Table
-                head={["الخدمة", "السعر"]}
-                rows={data.services.map((s) => [
-                  t(s.name),
-                  <b key="p" className="text-primary">
-                    {egp(s.price, language)}
-                  </b>,
-                ])}
-              />
-            </Panel>
             <Panel title="التمريض">
               <Table
                 head={["الاسم", "الوردية", "القسم"]}

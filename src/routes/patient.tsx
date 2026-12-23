@@ -175,8 +175,15 @@ function PatientPage() {
             <Table
               head={["الخدمة", "السعر"]}
               rows={data.services.map((s) => [
-                t(s.name),
-                <b key="p" className="text-primary">
+                <span key="n" className={s.available ? "" : "opacity-60"}>
+                  {t(s.name)}
+                  {!s.available && (
+                    <span className="ms-2 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">
+                      {t("غير متاحة حالياً")}
+                    </span>
+                  )}
+                </span>,
+                <b key="p" className={s.available ? "text-primary" : "text-muted-foreground line-through"}>
                   {egp(s.price, language)}
                 </b>,
               ])}

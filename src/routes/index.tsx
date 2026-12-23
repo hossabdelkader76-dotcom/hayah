@@ -10,8 +10,8 @@ import {
   ShieldCheck,
   ArrowUpRight,
 } from "lucide-react";
-import { doctors as fallbackDoctors, services, egp } from "@/data/clinic";
-import { fetchPublicDoctors, type PublicDoctor } from "@/lib/clinic-data";
+import { doctors as fallbackDoctors, services as fallbackServices, egp } from "@/data/clinic";
+import { fetchPublicDoctors, fetchPublicServices, type PublicDoctor, type PublicService } from "@/lib/clinic-data";
 import { displayDoctorName, displaySpecialty, doctorInitial } from "@/lib/display-name";
 import { ContactSection } from "@/components/ContactSection";
 import { PreferencesBar, usePreferences } from "@/components/Preferences";
@@ -125,6 +125,23 @@ function Index() {
     return () => { cancelled = true; window.removeEventListener("focus", onFocus); clearInterval(interval); };
   }, []);
   const doctors = liveDoctors ?? fallbackDoctors.map((d) => ({ ...d, specialty: "نساء وتوليد", specialtyEn: "Obstetrics & Gynecology" }));
+  // Live services/prices: admin price edits + availability toggles
+  // (migration 0013) reflect here; unavailable services are hidden.
+  const [liveServices, setLiveServices] = useState<PublicService[] | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      void fetchPublicServices().then((rows) => {
+        if (!cancelled && rows && rows.length > 0) setLiveServices(rows);
+      }).catch(() => { /* keep fallback list */ });
+    };
+    load();
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    const interval = setInterval(load, 60_000);
+    return () => { cancelled = true; window.removeEventListener("focus", onFocus); clearInterval(interval); };
+  }, []);
+  const services = (liveServices ?? fallbackServices).filter((s) => s.available);
 
   return (
     <div className="flex min-h-screen flex-col bg-hero">
@@ -336,6 +353,9 @@ function Index() {
             </Link>
           </div>
           <ul className="divide-y rounded-3xl border bg-card px-6 py-2 shadow-soft">
+            {services.length === 0 && (
+              <li className="px-2 py-3.5 text-sm text-muted-foreground">{t("لا توجد خدمات متاحة حالياً.")}</li>
+            )}
             {services.slice(0, 6).map((s) => (
               <li key={s.name} className="price-row flex items-center justify-between px-2 py-3.5 text-sm">
                 <span className="font-medium">{t(s.name)}</span>

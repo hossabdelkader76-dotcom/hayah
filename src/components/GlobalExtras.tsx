@@ -3,7 +3,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Phone, Search, Siren, X } from "lucide-react";
 import { usePreferences } from "@/components/Preferences";
 import { articles } from "@/data/articles";
-import { clinicContact, services } from "@/data/clinic";
+import { clinicContact, services as fallbackServices } from "@/data/clinic";
+import { fetchPublicServices, type PublicService } from "@/lib/clinic-data";
 
 /** Ctrl+K quick search + floating pregnancy-emergency button (all pages). */
 export function GlobalExtras() {
@@ -13,6 +14,15 @@ export function GlobalExtras() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [liveServices, setLiveServices] = useState<PublicService[] | null>(null);
+  useEffect(() => {
+    if (!searchOpen) return;
+    let cancelled = false;
+    void fetchPublicServices().then((rows) => {
+      if (!cancelled && rows && rows.length > 0) setLiveServices(rows);
+    }).catch(() => { /* keep fallback list */ });
+    return () => { cancelled = true; };
+  }, [searchOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -36,9 +46,9 @@ export function GlobalExtras() {
       { label: ar ? "إنشاء حساب" : "Create account", to: "/signup" as const },
     ].filter((p) => !needle || p.label.toLowerCase().includes(needle));
     const arts = articles.filter((a) => !needle || `${a.title.ar} ${a.title.en} ${a.summary.ar} ${a.summary.en}`.toLowerCase().includes(needle));
-    const svcs = services.filter((s) => !needle || s.name.includes(q.trim()));
+    const svcs = (liveServices ?? fallbackServices).filter((s) => s.available && (!needle || s.name.includes(q.trim())));
     return { pages, arts, svcs };
-  }, [q, ar]);
+  }, [q, ar, liveServices]);
 
   const redFlags = ar
     ? ["نزيف مهبلي", "نزول ماء الجنين", "قلة أو توقف حركة الجنين", "صداع شديد أو زغللة في النظر", "ألم شديد بالبطن أو تقلصات منتظمة قبل الأسبوع 37", "تورم مفاجئ بالوجه واليدين", "حرارة عالية أو قيء مستمر"]

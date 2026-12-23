@@ -218,6 +218,11 @@ export function BookingSection({
       toast.error(t(message));
       return;
     }
+    if (purpose === "service" && service && !service.available) {
+      setBookingError("غير متاحة حالياً");
+      toast.error(t("غير متاحة حالياً"));
+      return;
+    }
     if (purpose === "service" && !service) {
       setBookingError("يرجى اختيار الخدمة أولاً.");
       toast.error(t("يرجى اختيار الخدمة أولاً."));
@@ -463,14 +468,21 @@ export function BookingSection({
                     <button
                       key={s.id}
                       type="button"
+                      disabled={!s.available}
                       aria-pressed={serviceId === s.id}
                       onClick={() => setServiceId(s.id)}
-                      className={choiceClass(serviceId === s.id)}
+                      className={`${choiceClass(serviceId === s.id)} disabled:cursor-not-allowed disabled:opacity-50`}
                     >
                       <span className="font-medium">{t(s.name)}</span>
-                      <span className="block text-sm font-semibold text-primary">
-                        {egp(s.price, language)}
-                      </span>
+                      {s.available ? (
+                        <span className="block text-sm font-semibold text-primary">
+                          {egp(s.price, language)}
+                        </span>
+                      ) : (
+                        <span className="block text-sm font-semibold text-destructive">
+                          {t("غير متاحة حالياً")}
+                        </span>
+                      )}
                     </button>
                   ))}
                 </div>

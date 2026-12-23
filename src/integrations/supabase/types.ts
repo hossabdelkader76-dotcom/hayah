@@ -433,20 +433,26 @@ export type Database = {
       }
       services: {
         Row: {
+          available: boolean
           id: string
           name: string
           price: number
+          sort_order: number
         }
         ComputedFields: never
         Insert: {
+          available?: boolean
           id?: string
           name: string
           price?: number
+          sort_order?: number
         }
         Update: {
+          available?: boolean
           id?: string
           name?: string
           price?: number
+          sort_order?: number
         }
         Relationships: []
       }

@@ -68,7 +68,47 @@ export type PatientView = {
 };
 
 export type NurseView = { id: string; name: string; nameEn: string | null; shift: string; ward: string };
-export type ServiceView = { id: string; name: string; price: number };
+export type ServiceView = { id: string; name: string; price: number; available: boolean };
+
+/** Row -> view; pre-0013 rows have no available column, so default true. */
+export function mapService(row: {
+  id: string;
+  name: string;
+  price: number | string;
+  available?: boolean | null;
+}): ServiceView {
+  return {
+    id: row.id,
+    name: row.name,
+    price: Number(row.price) || 0,
+    available: row.available !== false,
+  };
+}
+
+/** Validate an admin price/availability edit before it hits the DB. */
+export function validateServiceUpdate(price: number): string | null {
+  if (!Number.isFinite(price) || price < 0)
+    return "السعر لازم يكون رقم صفر أو أكبر.";
+  return null;
+}
+
+/**
+ * Admin-only (RLS, migration 0013): edit a service price and/or toggle
+ * whether it is available. Throws with the DB message on failure — e.g.
+ * before 0013 is applied the available column does not exist yet.
+ */
+export async function updateService(
+  id: string,
+  patch: { price: number; available: boolean },
+): Promise<void> {
+  const invalid = validateServiceUpdate(patch.price);
+  if (invalid) throw new Error(invalid);
+  const { error } = await supabase
+    .from("services")
+    .update({ price: patch.price, available: patch.available })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+}
 
 export type AppointmentView = {
   id: string;
@@ -227,7 +267,7 @@ export async function fetchAdminData(): Promise<AdminData> {
   return {
     doctors: doctors.map((d) => mapDoctor(d, schedules)),
     nurses: nurses.map((n) => ({ id: n.id, name: n.name, nameEn: n.name_en ?? null, shift: n.shift, ward: n.ward })),
-    services: services.map((s) => ({ id: s.id, name: s.name, price: Number(s.price) || 0 })),
+    services: services.map(mapService),
     patients: patientViews,
     appointments: appointments.map((a) => mapAppointment(a, patients, doctors)),
     revenue: billTotal(allBills),
@@ -399,7 +439,7 @@ export async function fetchPatientData(userId: string, isAdmin: boolean): Promis
   return {
     patients: patientRows.map((p) => mapPatient(p, bills, doctors)),
     doctors: doctors.map((d) => mapDoctor(d, schedules)),
-    services: services.map((s) => ({ id: s.id, name: s.name, price: Number(s.price) || 0 })),
+    services: services.map(mapService),
     appointments: appointments.map((a) => mapAppointment(a, patientRows, doctors)),
   };
 }
@@ -457,4 +497,35 @@ export async function fetchPublicDoctors(): Promise<PublicDoctor[] | null> {
     specialty: d.specialty,
     specialtyEn: d.specialty_en,
   }));
+}
+
+export interface PublicService {
+  id: string;
+  name: string;
+  price: number;
+  available: boolean;
+}
+
+/**
+ * Live services/prices for the public homepage + quick search, so an
+ * admin price edit or availability toggle shows without a redeploy.
+ * Uses the public_services() RPC (migration 0013); falls back to a
+ * direct read (public after 0013, signed-in before it). Returns null
+ * when neither works (caller keeps the static fallback list).
+ */
+export async function fetchPublicServices(): Promise<PublicService[] | null> {
+  const rpc = await supabase.rpc("public_services" as never);
+  const rows = (rpc.data ?? null) as
+    | { id: string; name: string; price: number | string; available: boolean | null }[]
+    | null;
+  if (!rpc.error && rows) return rows.map(mapService);
+  const direct = await supabase
+    .from("services")
+    .select("id, name, price, available")
+    .order("sort_order", { ascending: true });
+  if (!direct.error && direct.data) return direct.data.map(mapService);
+  // Pre-0013 database: no available/sort_order columns yet.
+  const legacy = await supabase.from("services").select("id, name, price").order("price");
+  if (legacy.error || !legacy.data) return null;
+  return legacy.data.map(mapService);
 }
