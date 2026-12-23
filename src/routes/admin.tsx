@@ -18,6 +18,7 @@ import type { DoctorView } from "@/lib/clinic-data";
 
 import { createStaffAccount, type CreateStaffResult, type StaffRole } from "@/lib/staff.functions";
 import { deletePatient } from "@/lib/patient-admin.functions";
+import { deleteDoctor } from "@/lib/doctor-admin.functions";
 import { Trash2 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -262,6 +263,51 @@ function DeletePatientButton({ patient }: { patient: PatientView }) {
   );
 }
 
+/** Admin deletes a doctor (schedule, upcoming appointments cancelled, account). */
+function DeleteDoctorButton({ doctor }: { doctor: DoctorView }) {
+  const { language } = usePreferences();
+  const qc = useQueryClient();
+  const ar = language === "ar";
+  const name = displayName(doctor.name, doctor.nameEn, language);
+  const mutation = useMutation({
+    mutationFn: () => deleteDoctor({ data: { doctorId: doctor.id } }),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف الطبيب." : "Doctor deleted.");
+      void qc.invalidateQueries({ queryKey: ["clinic"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : ar ? "تعذر حذف الطبيب." : "Couldn't delete the doctor."),
+  });
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <button type="button" disabled={mutation.isPending} className="inline-flex items-center gap-1.5 rounded-full border border-destructive/50 px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60">
+          <Trash2 className="size-3.5" /> {ar ? "حذف" : "Delete"}
+        </button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{ar ? `حذف الطبيب ${name}؟` : `Delete doctor ${name}?`}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {ar
+              ? "سيتم حذف الطبيب ومواعيد عيادته وحساب دخوله نهائياً، وإلغاء مواعيده القادمة مع إظهار السبب للمريضات. ملفات المريضات وسجل المواعيد السابقة يبقيان بدون طبيب معيّن. لا يمكن التراجع عن هذا الإجراء."
+              : "This permanently deletes the doctor, their clinic schedule and login account, and cancels their upcoming appointments with the reason shown to patients. Patient records and past appointment history are kept with no doctor assigned. This cannot be undone."}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{ar ? "إلغاء" : "Cancel"}</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={mutation.isPending}
+            onClick={() => mutation.mutate()}
+            className="bg-destructive text-white hover:bg-destructive/90"
+          >
+            {mutation.isPending ? (ar ? "جاري الحذف..." : "Deleting...") : ar ? "حذف نهائي" : "Delete permanently"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 function Admin() {
   const { language, t } = usePreferences();
   const mounted = useMounted();
@@ -416,6 +462,7 @@ function Admin() {
                 "عمليات",
                 "المواعيد",
                 "الهاتف",
+                "",
               ]}
               rows={data.doctors.map((d) => [
                 <b key="n">{displayName(d.name, d.nameEn, language)}</b>,
@@ -432,6 +479,7 @@ function Admin() {
                   ))}
                 </div>,
                 d.phone ?? t("غير مسجل"),
+                <DeleteDoctorButton key="del" doctor={d} />,
               ])}
             />
           </Panel>
