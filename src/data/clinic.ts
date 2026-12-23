@@ -37,6 +37,7 @@ export const clinicContact = {
   address: "شارع الجامعة، بجوار المستشفى الجامعي، القاهرة",
   phones: ["0100 123 4567", "02 2365 4321"],
   emergencyPhone: "01094337194",
+  ambulancePhone: "123",
   email: "obgyn@hayah-clinic.example",
   hours: "السبت – الخميس: 9 صباحاً – 9 مساءً",
   emergency: "طوارئ الولادة: على مدار 24 ساعة",

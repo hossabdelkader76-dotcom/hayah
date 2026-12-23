@@ -35,6 +35,7 @@ const english: Record<string, string> = {
   "الاتجاهات": "Directions",
   "السبت – الخميس: 9 صباحاً – 9 مساءً": "Saturday – Thursday: 9 AM – 9 PM",
   "طوارئ الولادة: على مدار 24 ساعة": "Birth emergencies: 24 hours",
+  "الإسعاف": "Ambulance",
   "رسالتك من النموذج تصل إلى إدارة القسم، ونرد خلال يوم عمل واحد.": "Your form message reaches department management; we reply within one working day.",
   "إضافة طبيب أو تمريض": "Add a doctor or nurse",
   "الأطباء والتمريض لا ينشئون حسابات بأنفسهم. أنشئ الحساب هنا وسلّم بيانات الدخول لصاحبه، أو أرسل له دعوة بالبريد ليضع كلمة مروره بنفسه.": "Doctors and nurses do not create their own accounts. Create the account here and hand over the sign-in details, or email an invite so they set their own password.",

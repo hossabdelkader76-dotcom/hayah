@@ -141,9 +141,14 @@ export function PregnancyTools() {
             {statsLine && <p className="mt-1.5">{statsLine}.</p>}
             <p className="mt-1.5">{ar ? "دي إرشادات عامة مش تشخيص؛ لو الطلق بيزيد أو بيقرب من بعضه ما تستنيش." : "This is general guidance, not a diagnosis; if contractions get stronger or closer together, do not wait."}</p>
             <p className="mt-1.5 font-medium">{redFlags}</p>
-            <a href={`tel:${clinicPhone}`} className="mt-3 flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 font-bold text-primary-foreground hover:bg-primary/90">
-              <Phone className="size-4" /> {ar ? "اتصلي بينا" : "Call us"} <span dir="ltr">{clinicContact.emergencyPhone}</span>
-            </a>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <a href={`tel:${clinicPhone}`} className="flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-center font-bold text-primary-foreground hover:bg-primary/90">
+                <Phone className="size-4 shrink-0" /> {ar ? "اتصلي بينا" : "Call us"} <span dir="ltr">{clinicContact.emergencyPhone}</span>
+              </a>
+              <a href={`tel:${clinicContact.ambulancePhone}`} className="flex items-center justify-center gap-2 rounded-full border-2 border-destructive px-4 py-2.5 font-bold text-destructive hover:bg-destructive/10">
+                <Siren className="size-4 shrink-0" /> {ar ? "الإسعاف" : "Ambulance"} <span dir="ltr" className="text-base">{clinicContact.ambulancePhone}</span>
+              </a>
+            </div>
           </div>
         )}
         {assessment.level === "urgent" && (
@@ -153,8 +158,8 @@ export function PregnancyTools() {
             <p className="mt-1.5">{ar ? "قاعدة 5-1-1: طلقة كل 5 دقائق، بتستمر دقيقة، لمدة ساعة — دي علامة تتحركي للمستشفى على طول. لو إحنا قريبين منك تعالي علينا، ولو بعيد اتصلي بالإسعاف 123." : "The 5-1-1 rule: contractions every 5 minutes, lasting 1 minute, for 1 hour — time to head to hospital. If we are close, come to us; if not, call an ambulance (123)."}</p>
             <p className="mt-1.5 font-medium">{redFlags}</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <a href="tel:123" className="flex items-center justify-center gap-2 rounded-full bg-destructive px-4 py-2.5 font-bold text-white hover:opacity-90">
-                <Siren className="size-4" /> {ar ? "الإسعاف 123" : "Ambulance 123"}
+              <a href={`tel:${clinicContact.ambulancePhone}`} className="flex items-center justify-center gap-2 rounded-full bg-destructive px-4 py-2.5 font-bold text-white hover:opacity-90">
+                <Siren className="size-4" /> {ar ? "الإسعاف" : "Ambulance"} <span dir="ltr" className="text-base">{clinicContact.ambulancePhone}</span>
               </a>
               <a href={`tel:${clinicPhone}`} className="flex items-center justify-center gap-2 rounded-full border border-destructive/50 px-4 py-2.5 font-bold text-destructive hover:bg-destructive/10">
                 <Phone className="size-4" /> {ar ? "اتصلي بينا" : "Call us"}

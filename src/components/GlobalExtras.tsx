@@ -105,9 +105,14 @@ export function GlobalExtras() {
             <ul className="mt-4 list-disc space-y-1.5 ps-5 text-sm">
               {redFlags.map((f) => <li key={f}>{f}</li>)}
             </ul>
-            <a href={`tel:${phone}`} className="mt-5 flex items-center justify-center gap-2 rounded-full bg-destructive px-6 py-3 font-bold text-white hover:opacity-90">
-              <Phone className="size-5" /> {ar ? "اتصلي بينا دلوقتي" : "Call us now"} <span dir="ltr">{clinicContact.emergencyPhone}</span>
-            </a>
+            <div className="mt-5 grid gap-2 sm:grid-cols-2">
+              <a href={`tel:${phone}`} className="flex items-center justify-center gap-2 rounded-full bg-destructive px-4 py-3 text-center font-bold text-white hover:opacity-90">
+                <Phone className="size-5 shrink-0" /> {ar ? "اتصلي بينا دلوقتي" : "Call us now"} <span dir="ltr">{clinicContact.emergencyPhone}</span>
+              </a>
+              <a href={`tel:${clinicContact.ambulancePhone}`} className="flex items-center justify-center gap-2 rounded-full border-2 border-destructive px-4 py-3 text-center font-bold text-destructive hover:bg-destructive/10">
+                <Siren className="size-5 shrink-0" /> {ar ? "الإسعاف" : "Ambulance"} <span dir="ltr" className="text-lg">{clinicContact.ambulancePhone}</span>
+              </a>
+            </div>
             <p className="mt-3 text-center text-xs text-muted-foreground">{ar ? clinicContact.emergency : "Birth emergencies: 24 hours"}</p>
           </div>
         </div>
